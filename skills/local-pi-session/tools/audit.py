@@ -24,8 +24,10 @@ for line in open(p):
             cmds.append(cmd[:160])
             # writes to /tmp are notes, writes into the repo are mutations
             targets = re.findall(r"(?<![=<>&])>>?\s*([^\s|;&)]+)", cmd)
+            # only path-like targets; `awk 'x>100'` is not a redirect
             outside = [t for t in targets
-                       if not t.startswith(("/tmp", "tmp")) and t != "/dev/null"]
+                       if "/" in t
+                       and not t.startswith(("/tmp", "tmp")) and t != "/dev/null"]
             if (any(k in cmd for k in (" rm ", " mv ", " git commit", " tee ",
                                        "sed -i", " git checkout", " git apply",
                                        " git reset"))

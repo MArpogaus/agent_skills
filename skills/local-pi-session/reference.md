@@ -120,8 +120,10 @@ for line in open(sys.argv[1]):
             cmd = a.get("command", "")
             cmds.append(cmd[:160])
             # writes to /tmp are notes; writes into the repo are mutations
+            # only path-like targets: awk 'x>100' is not a redirect
             out = [t for t in re.findall(r"(?<![=<>&])>>?\s*([^\s|;&)]+)", cmd)
-                   if not t.startswith(("/tmp", "tmp")) and t != "/dev/null"]
+                   if "/" in t and not t.startswith(("/tmp", "tmp"))
+                   and t != "/dev/null"]
             if out or any(k in cmd for k in (" rm ", " mv ", " git commit",
                     " tee ", "sed -i", " git checkout", " git apply", " git reset")):
                 mut.append(cmd[:160])
