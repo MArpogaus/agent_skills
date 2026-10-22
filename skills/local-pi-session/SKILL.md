@@ -77,6 +77,28 @@ conventions, and the exact status line to write into the findings file
 (`fixed in <sha>` / `open (not small)`). The driver then reads only
 `^status: open`.
 
+## Ready-made helpers
+
+Scripts in `tools/` (paths relative to this skill's directory). A pi agent
+calls them from the shell; point it here instead of letting it rewrite them.
+
+- `subagent.sh <name> <prompt-file> <run-dir> [report]`: one pi step with
+  its own session, a heartbeat file (`alive`), back-off while the model is
+  unreachable (exit 2: stop the run, do not block the unit), and for a
+  review the audit. Exit codes: 0 done or CLEAN, 1 no done line, 2 model
+  unreachable, 3 review void, 4 findings. Env: `MODEL`, `SUB_TIMEOUT`.
+- `watchdog.sh <run-dir> [stale-min]`: one status probe (state, unit
+  counts, log tail, liveness from the `alive` file time). Exit 0 alive,
+  1 stale, 2 done. Poll it with `while sleep 600; do ...; done`.
+- `heartbeat.sh <run-dir> <driver> [interval] [stale-min]`: revives a
+  dead driver; never edits state. A sandbox suspend kills it too.
+- `audit.py <session.jsonl> [--allow <report>]`, `kill-loop.py`: as above.
+  The audit allows writes under `/tmp` and to the report, through bash
+  and through the write tool.
+
+The driver touches `alive` and writes `state.txt`, `log.txt` and
+`status.txt` (one `<unit> done|blocked` line per unit) in the run dir.
+
 ## Audit before CLEAN
 
 A review round counts only if its session transcript shows the work.
