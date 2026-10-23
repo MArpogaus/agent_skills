@@ -171,6 +171,10 @@ sys.exit(1 if mut else 0)
   this).
 - `A && B` where A is a grep under `set -e`: no match aborts the script
   at the point that "nothing found" was the success case. Use `if`.
+- An agent CLI inside `while read ... < <(...)` eats the loop's stdin
+  and swallows the remaining items: only the first iteration runs,
+  silently, and the log shows one attempt per round. Close stdin:
+  `pi ... </dev/null`.
 - Liveness is not progress: a loop stuck re-running one round keeps
   `alive` fresh. `watch-progress.sh` flags the repeated start line.
 - A zombie keeps its `/proc/<pid>/cmdline` and, under a non-reaping
