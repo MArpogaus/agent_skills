@@ -137,7 +137,7 @@ for m in mut[:10]: print("  ", m)
 sys.exit(1 if mut else 0)
 ```
 
-## Trap list (each one cost a night)
+## Trap list (driver mode)
 
 - `VAR` unset in a child: `>> "$VAR"` becomes `>> ""` and every step of
   the workflow reports a fake failure. Export (`RUN="$run" cmd`).
@@ -156,3 +156,16 @@ sys.exit(1 if mut else 0)
 - Long headless runs: gate each heavy phase on `MemAvailable`, not on
   wall-clock budget; a thrashing phase produces findings you must
   discard afterwards.
+- `set -u` kills rarely-run lines: an unbound variable on the exit path
+  ends the driver before it writes `PHASE=done`, and the heartbeat
+  revives it as a zombie that logs its start and dies every interval.
+  Test the exit path once before the first unattended night.
+- State file: one `KEY=value` per line. Two keys on one line make
+  `sed 's/^KEY=/…'` update nothing, silently, forever.
+- The status line written into the prompt and `STATUS_LINE` must be the
+  same string, or every worker step exits 1 (`subagent.sh` preflights
+  this).
+- `A && B` where A is a grep under `set -e`: no match aborts the script
+  at the point that "nothing found" was the success case. Use `if`.
+- Liveness is not progress: a loop stuck re-running one round keeps
+  `alive` fresh. `watch-progress.sh` flags the repeated start line.

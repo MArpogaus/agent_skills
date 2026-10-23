@@ -15,6 +15,12 @@
 #       3 review void: no report, or the audit found mutations or no evidence
 #       4 review has findings (`status: open` lines in the report)
 name=${1:?usage}; prompt=${2:?usage}; run=${3:?usage}; report=${4:-}
+st=${STATUS_LINE:-WP-STATUS: done}
+# fail fast: a prompt without the line the exit path greps for means every
+# worker step ends 1 and each unit is falsely logged as failed
+[ -f "$prompt" ] || { echo "no prompt file: $prompt" >&2; exit 1; }
+[ -z "$report" ] && ! grep -qE "$st" "$prompt" && \
+  { echo "prompt $prompt lacks the status line: $st" >&2; exit 1; }
 here=$(cd "$(dirname "$0")" && pwd)
 out="$run/$name.md"; sessions="$run/sessions/$name"; log="$run/log.txt"
 mkdir -p "$sessions"
@@ -22,7 +28,7 @@ say() { echo "$(date -Is) | $name: $*" >> "$log"; }
 model=(); [ -n "${MODEL:-}" ] && model=(--model "$MODEL")
 [ -n "$report" ] && rm -f "$report"
 for wait in ${RETRY_WAITS:-60 120 300 600 900} give-up; do
-  timeout "${SUB_TIMEOUT:-3600}" pi "${model[@]}" --session-dir "$sessions" -p "$(cat "$prompt")" > "$out" 2>&1 &
+  timeout "${SUB_TIMEOUT:-3600}" ${PI_CMD:-pi} "${model[@]}" --session-dir "$sessions" -p "$(cat "$prompt")" > "$out" 2>&1 &
   pid=$!
   while kill -0 "$pid" 2>/dev/null; do touch "$run/alive"; sleep 60 & wait $!; done
   wait "$pid"; rc=$?; touch "$run/alive"
@@ -34,7 +40,7 @@ for wait in ${RETRY_WAITS:-60 120 300 600 900} give-up; do
   break
 done
 if [ -z "$report" ]; then
-  grep -q -E "${STATUS_LINE:-WP-STATUS: done}" "$out" && exit 0
+  grep -q -E "$st" "$out" && exit 0
   say "no done status line"; exit 1
 fi
 session=$(ls -t "$sessions"/*.jsonl 2>/dev/null | head -1)

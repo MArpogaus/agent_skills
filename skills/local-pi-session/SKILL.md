@@ -1,133 +1,95 @@
 ---
 name: local-pi-session
 description: >
-  Unattended pi work in the sandbox: a single-instance background
-  driver, a heartbeat without cron, review and fix sub-agents with
-  transcript audit, and the shell traps that silently kill detached
-  scripts. Use before starting any overnight or autonomous loop that
-  runs pi or background shell work, and when a driver or heartbeat
-  misbehaves.
+   Autonomous agent rounds in the sandbox: the running agent
+   orchestrates review/fix sub-agents with blocking calls and judges
+   reports by counting open findings; a detached driver + heartbeat
+   exists only for overnight runs that must outlive the agent session.
+   Use before any autonomous loop of agent work, and when a loop
+   misbehaves.
 license: MIT
 compatibility: pi
 metadata: {stack: meta, requires: [dev-conventions, sandbox-env]}
 ---
 
-# Skill: Local pi Sessions
+# Skill: Local Agent Rounds
 
-The shape of unattended work: a driver script loops over units of work,
-spawns pi sub-agents for fixes and reviews, a heartbeat revives a dead
-driver, and an audit keeps sub-agent verdicts honest. Skeletons of every
-piece: [reference.md](reference.md).
+The loop is the agent, not a script. Scripts only when rounds must
+continue after this session dies.
+
+## The loop
+
+Run dir outside the repo: `rounds/`, `sessions/`, `log.txt`
+(one `date -Is | what happened` per step), `state.md`.
+
+1. One round = one blocking call:
+   `timeout 3600 tools/subagent.sh <name> <prompt-file> <run-dir> <run-dir>/rounds/rN.md`
+2. Judge only by counting findings: `grep -c '^status: open' rN.md`.
+   Never grep for the word CLEAN (it appears inside reports).
+   A round counts only with its transcript audit (subagent.sh does it).
+3. Open > 0 → run the fixer the same way, verify with `git log`,
+   next round. Two consecutive zero-open rounds → done.
+4. Keep `state.md` current (goal, round, clean count, next step,
+   resume hint). It is the only state; a fresh session continues from
+   it. A sandbox suspend kills the agent and everything it detached.
+5. Chain follow-up work with `wait-done.sh`, do not stay alive to poll.
+
+`subagent.sh` calls `$PI_CMD` (default `pi`) with `-p`; any agent CLI
+with print mode fits. No session transcript → no audit: keep such
+rounds small.
+
+## Detached rounds
+
+Driver + heartbeat skeleton and glue rules:
+[reference.md](reference.md). Start with `start-run.sh`, check with
+`watch-progress.sh`, stop with `stop-run.sh`.
 
 ## Hard rules
 
-- One driver instance. Kill leftover drivers by matching argv from
-  `/proc/<pid>/cmdline` before starting; `pkill -f` also matches the
-  calling command line and kills yourself.
-- Only the driver writes the state file. A heartbeat (or an agent it
-  wakes) that re-interprets or completes the state ends the run early.
-  It restarts the driver script, nothing else.
-- Never accept a sub-agent verdict without an audit. Sub-agents run
-  with a session; `--no-session` leaves no evidence and produced fake
-  CLEANs.
-- Export every variable a subprocess needs (`RUN="$run" cmd ...`). An
-  unset variable in a redirect means `>> ""`: every step "fails" and
-  the tool looks broken.
-- Kill processes by exact name (`pkill -x <name>`), never by pattern.
-- `grep -c pat file || echo 0` prints `0\n0` when nothing matches, and
-  the next `$(( ))` kills a non-interactive bash script silently.
-  Write `grep -c pat file; true` instead.
-- Every unit of work gets a `timeout`; the driver stops after the same
-  failure three times; every pass writes its own report file.
-- State and reports live outside anything a build or disk cleanup may
-  wipe (`target/` is not a place for an audit trail).
+- One loop instance: pidfile checked with `kill -0`. Never `pkill -f`
+  (it matches the calling command line). Kill by pid and PID tree
+  (`pgrep -P`).
+- No verdict without transcript evidence; no `--no-session` runs.
+  Review target is a fixed diff range, never "since the last round".
+- Every unit gets a `timeout`; stop after the same failure three
+  times and report instead of grinding.
+- Export every variable a subprocess needs; an unset one in a redirect
+  means `>> ""` and every step fails.
+- `grep -c pat file || echo 0` prints `0\n0` on no match; use
+  `grep -c pat file; true`.
+- Reports live outside anything a build or cleanup may wipe.
+- Never edit code a running job imports; code edits stop before the
+  long run starts.
 
-## Driver
+## Tools (`tools/`)
 
-One line of state: `PHASE=<phase> ROUND=<n> CLEAN=<k>` in
-`state.txt`; one `log.txt` line per step (`date -Is | what happened`);
-one report per unit; a `done.md` written on exit. The loop: while not
-`PHASE=done` (only the driver sets it), run each unit with
-`RUN="$run" timeout 1200 bash "$unit" >> "$run" 2>&1`. Count findings
-by their status line (`^status: open`), not by heading count, so closed
-findings stop counting. Start it detached:
-`setsid nohup bash driver.sh > driver.out 2>&1 &`. No crontab, no
-systemd in the sandbox: `setsid` plus a `while true; sleep` wrapper is
-the scheduler.
+Env: `PI_CMD`, `MODEL`, `SUB_TIMEOUT`, `STATUS_LINE`, `HB_INTERVAL`.
 
-## Heartbeat
-
-A short shell script on a sleep loop. It exits when `PHASE=done`, exits
-when a live driver exists, else restarts the driver script. It must not
-wake an agent that reads the TODO and "continues" — that agent will
-reinterpret state. Trap: pi's cmdline is bare `pi`; the session name
-from `-n` is not in it, so `pgrep -f <session-name>` never matches, and
-PID 1 may also be named `pi` — exclude it when checking for a live
-driver.
-
-## Sub-agents
-
-Call with `timeout 1800 pi -p "<prompt>" >> agent.log 2>&1`, at most
-two in parallel (RAM is the limit, not the CPU). The prompt contains:
-repo path, exactly one task, named scope exclusions ("ignore the build
-directory and the prototype directory <x>"), a size cap ("only fix if
-at most 1 file, 20 lines, and you can write a failing test first"),
-the verification pipeline to run before committing, the commit
-conventions, and the exact status line to write into the findings file
-(`fixed in <sha>` / `open (not small)`). The driver then reads only
-`^status: open`.
-
-## Ready-made helpers
-
-Scripts in `tools/` (paths relative to this skill's directory). A pi agent
-calls them from the shell; point it here instead of letting it rewrite them.
-
-- `subagent.sh <name> <prompt-file> <run-dir> [report]`: one pi step with
-  its own session, a heartbeat file (`alive`), back-off while the model is
-  unreachable (exit 2: stop the run, do not block the unit), and for a
-  review the audit. Exit codes: 0 done or CLEAN, 1 no done line, 2 model
-  unreachable, 3 review void, 4 findings. Env: `MODEL`, `SUB_TIMEOUT`.
-- `watchdog.sh <run-dir> [stale-min]`: one status probe (state, unit
-  counts, log tail, liveness from the `alive` file time). Exit 0 alive,
-  1 stale, 2 done. Poll it with `while sleep 600; do ...; done`.
-- `heartbeat.sh <run-dir> <driver> [interval] [stale-min]`: revives a
-  dead driver; never edits state. A sandbox suspend kills it too.
-- `audit.py <session.jsonl> [--allow <report>]`, `kill-loop.py`: as above.
-  The audit allows writes under `/tmp` and to the report, through bash
-  and through the write tool.
-
-The driver touches `alive` and writes `state.txt`, `log.txt` and
-`status.txt` (one `<unit> done|blocked` line per unit) in the run dir.
-
-## Audit before CLEAN
-
-A review round counts only if its session transcript shows the work.
-The session JSONL records every tool call; check that the reviewer ran
-its diffs and reads and that it mutated nothing: writes outside
-`/tmp` and `/dev/null`, plus `rm`, `mv`, `tee`, `sed -i`,
-`git commit/checkout/apply/reset` count as mutations. Store the verdict
-as `<round>.audit` beside the round report. Two more rules for review
-loops: the review target is a fixed diff range, never "since the last
-round" (an empty diff buys the second CLEAN for free); and CLEAN
-detection demands a dedicated exact line (`grep -qx CLEAN`), because a
-report may contain the word anywhere.
+- `subagent.sh <name> <prompt-file> <run-dir> [report]` — one agent
+  step, own session, `alive` file, model back-off, audit for reviews.
+  Exit: 0 done/CLEAN, 1 no status line, 2 model down, 3 review void,
+  4 findings. Refuses a prompt lacking `STATUS_LINE`.
+- `start-run.sh` / `stop-run.sh <run-dir>` — detached driver +
+  heartbeat with pidfiles and argv proof; stop kills the PID tree and
+  hunts respawns.
+- `watch-progress.sh <run-dir>` — state, alive age, log tail with
+  repeats collapsed; exit 1 on STUCK.
+- `wait-done.sh <state-file> [--every S] -- cmd...` — fire a follow-up
+  on `PHASE=done`; missing state file exits 3.
+- `driver-lib.sh` — `state_init/get/set` (one `KEY=value` per line),
+  `say`, `keep_alive`.
+- `heartbeat.sh`, `watchdog.sh`, `audit.py <session.jsonl> [--allow
+  <report>]`, `kill-loop.py` — internals; audit allows writes under
+  `/tmp` and to the report only.
 
 ## Sandbox
 
-Toolchain locations, installs and cache hygiene follow `sandbox-env`;
-binaries often are not on `PATH`, call the env's bin directory. With
-`PI_OFFLINE` nothing can be installed mid-run. PID 1 may not reap
-children: thousands of zombies are cosmetic, not a leak. Gate heavy
-phases on `MemAvailable` before starting them, and watch disk — debug
-builds reach tens of GB and a cleanup then destroys whatever else lived
-next to them.
-
----
+Toolchain and caches: `sandbox-env`. Binaries often need the env's bin
+dir on PATH; nothing installs mid-run when offline. Zombies are
+cosmetic (PID 1 may not reap). Gate heavy phases on `MemAvailable`;
+watch disk.
 
 ## Required skills
-
-This skill assumes the following prerequisite skills are loaded.
-Use the `Skill` tool (opencode: `Skill`) to load them before using this one:
 
 - **dev-conventions**: asking and acting, commit rules, review loop.
 - **sandbox-env**: where tools live and how to install them.
