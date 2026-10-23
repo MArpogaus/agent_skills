@@ -1,6 +1,6 @@
 # driver-lib.sh - source this from a driver: state.txt, log.txt, liveness.
 #
-# The driver sets STATE_FILE and LOG_FILE, then:
+# The driver sets STATE_FILE, LOG_FILE and RUN_DIR, then:
 #   state_init KEY=VALUE...   create state.txt once, one KEY=value per line
 #   state_get KEY             print the value (empty when absent)
 #   state_set KEY VALUE       update one line, insert the key when missing

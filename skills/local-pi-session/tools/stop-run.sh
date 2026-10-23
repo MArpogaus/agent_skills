@@ -10,7 +10,12 @@ here=$(cd "$(dirname "$0")" && pwd)
 kill_one() {
   pid=$1
   kill "$pid" 2>/dev/null || return 0
-  for _ in 1 2 3 4 5; do kill -0 "$pid" 2>/dev/null || return 0; sleep 1; done
+  for _ in 1 2 3 4 5; do
+    st=$(ps -o stat= -p "$pid" 2>/dev/null)
+    # gone, or a zombie under a non-reaping PID 1: dead either way
+    { [ -z "$st" ] || [ "${st#Z}" != "$st" ]; } && return 0
+    sleep 1
+  done
   kill -9 "$pid" 2>/dev/null && echo "SIGKILL $pid"
 }
 

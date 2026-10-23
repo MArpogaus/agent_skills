@@ -1,5 +1,9 @@
 # Reference: skeletons for unattended pi sessions
 
+**Prefer `tools/`.** The skeletons here explain the failure modes; copy
+them only where the tools are unavailable.
+
+
 ## Driver loop
 
 ```bash
@@ -169,3 +173,11 @@ sys.exit(1 if mut else 0)
   at the point that "nothing found" was the success case. Use `if`.
 - Liveness is not progress: a loop stuck re-running one round keeps
   `alive` fresh. `watch-progress.sh` flags the repeated start line.
+- A zombie keeps its `/proc/<pid>/cmdline` and, under a non-reaping
+  PID 1, its argv match forever: pattern liveness checks and
+  heartbeat revive logic must skip `State: Z` or a dead driver blocks
+  its own replacement.
+- A long round as one blocking tool call is unsteerable, and the
+  abort leaves the pi running as an orphan: launch long steps
+  detached, poll `exits/<name>` + `alive`, kill the wrapper's tree
+  before relaunching (`pgrep -P`).

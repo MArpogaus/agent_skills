@@ -22,17 +22,41 @@ continue after this session dies.
 Run dir outside the repo: `rounds/`, `sessions/`, `log.txt`
 (one `date -Is | what happened` per step), `state.md`.
 
-1. One round = one blocking call:
-   `timeout 3600 tools/subagent.sh <name> <prompt-file> <run-dir> <run-dir>/rounds/rN.md`
-2. Judge only by counting findings: `grep -c '^status: open' rN.md`.
-   Never grep for the word CLEAN (it appears inside reports).
-   A round counts only with its transcript audit (subagent.sh does it).
-3. Open > 0 → run the fixer the same way, verify with `git log`,
-   next round. Two consecutive zero-open rounds → done.
-4. Keep `state.md` current (goal, round, clean count, next step,
-   resume hint). It is the only state; a fresh session continues from
-   it. A sandbox suspend kills the agent and everything it detached.
-5. Chain follow-up work with `wait-done.sh`, do not stay alive to poll.
+1. One round = one `tools/subagent.sh <name> <prompt-file> <run-dir>
+   <run-dir>/rounds/rN.md` step. Short units (< ~10 min): call it
+   blocking with a `timeout`. Long units: launch detached
+   (`setsid nohup tools/subagent.sh ... &`) and poll `exits/<name>`
+   (the exit code file) plus the `alive` age — a blocking call cannot
+   be steered and an abort orphans the pi. Before relaunching an
+   aborted round, kill the old wrapper's children (`pgrep -P`), and
+   write any kill pattern bracketed (`sessions/review[8]`) or it
+   matches your own command line.
+2. Judge by one machine line: the review report's LAST line is
+   `open: <n>` (template `tools/prompts/reviewer.md`); `subagent.sh`
+   reads it and exits 0 only for `open: 0` on an audited transcript.
+   Never grep for the word CLEAN, it appears in prose. Pass the
+   previous round's report into the prompt so `fixed in <sha>` items
+   do not resurface as new findings. Finding statuses are exactly:
+   `status: open`, `fixed in <sha>`, `harness: <file>`,
+   `deferred: <plan>` — count with `grep -c '^status: open$'`, so a
+   judged finding never re-enters the loop.
+3. Open > 0 → run the fixer (template `tools/prompts/fixer.md`) the
+   same way, verify with `git log`, next round. Two consecutive
+   zero-open rounds → done.
+   Exit 2 (model down) or 3 (void review) is a VOID round: not a
+   failure toward the three-strike stop, does not touch the clean
+   streak, must never settle work. The log carries the session path:
+   `RESUME=<jsonl> tools/subagent.sh ...` continues a dead step with
+   its context; `pi --session <jsonl>` inspects it.
+4. Two state files, two roles: `state.txt` is the machine gate
+   (`PHASE=done`, one `KEY=value` per line, what `wait-done.sh` and
+   the heartbeat read); `state.md` is the handoff to the next human
+   or session (goal, round, clean count, next step, resume hint).
+   A sandbox suspend kills the agent and everything it detached; a
+   fresh session continues from `state.md`.
+5. Chain follow-up work with `wait-done.sh`, do not stay alive to
+   poll. Poll in chunks of at most ~15 minutes: the supervising
+   agent's own shell tool kills longer calls (SIGTERM ~30 min).
 
 `subagent.sh` calls `$PI_CMD` (default `pi`) with `-p`; any agent CLI
 with print mode fits. No session transcript → no audit: keep such
@@ -66,9 +90,16 @@ Driver + heartbeat skeleton and glue rules:
 Env: `PI_CMD`, `MODEL`, `SUB_TIMEOUT`, `STATUS_LINE`, `HB_INTERVAL`.
 
 - `subagent.sh <name> <prompt-file> <run-dir> [report]` — one agent
-  step, own session, `alive` file, model back-off, audit for reviews.
-  Exit: 0 done/CLEAN, 1 no status line, 2 model down, 3 review void,
-  4 findings. Refuses a prompt lacking `STATUS_LINE`.
+  step, own session (path logged every run), `alive` file, model
+  back-off, audit for reviews, exit code published to
+  `exits/<name>` for detached callers. Env `RESUME=<jsonl>` continues
+  a dead step. Exit: 0 done / `open: 0`, 1 no status line (resume
+  hint in the log), 2 model down, 3 review void, 4 findings. Refuses
+  a prompt lacking `STATUS_LINE`.
+- `prompts/fixer.md`, `prompts/reviewer.md` — the prompt templates;
+  every clause is a guard rail, keep them.
+- `smoke.sh` — runs all tools against a fake pi, no model needed.
+  Run it after any change here.
 - `start-run.sh` / `stop-run.sh <run-dir>` — detached driver +
   heartbeat with pidfiles and argv proof; stop kills the PID tree and
   hunts respawns.
@@ -80,7 +111,8 @@ Env: `PI_CMD`, `MODEL`, `SUB_TIMEOUT`, `STATUS_LINE`, `HB_INTERVAL`.
   `say`, `keep_alive`.
 - `heartbeat.sh`, `watchdog.sh`, `audit.py <session.jsonl> [--allow
   <report>]`, `kill-loop.py` — internals; audit allows writes under
-  `/tmp` and to the report only.
+  `/tmp` and to the report only; kill-loop ignores zombies (a
+  non-reaping PID 1 keeps their argv alive and would fake liveness).
 
 ## Sandbox
 

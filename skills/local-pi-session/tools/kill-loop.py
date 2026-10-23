@@ -17,6 +17,12 @@ for pid in (int(p) for p in os.listdir("/proc") if p.isdigit()):
         args = open(f"/proc/{pid}/cmdline", "rb").read().split(b"\0")
     except OSError:
         continue
+    try:  # zombies keep their argv: a non-reaping PID 1 would fake liveness
+        st = open(f"/proc/{pid}/stat").read().rsplit(")", 1)[1].split()[0]
+        if st.startswith("Z"):
+            continue
+    except OSError:
+        continue
     if len(args) >= 2 and args[0].endswith(b"bash") and args[1].endswith(name.encode()):
         hits += 1
         print("killing", pid, args[:3])
