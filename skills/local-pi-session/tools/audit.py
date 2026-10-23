@@ -46,9 +46,14 @@ for line in open(path):
             # only path-like redirect targets: `awk 'x>100'` is not a redirect
             targets = re.findall(r"(?<![=<>&])>>?\s*([^\s|;&)]+)", cmd)
             outside = [t for t in targets if "/" in t and not free(t)]
-            verbs = (" rm ", " mv ", " git commit", " tee ", "sed -i",
+            verbs = (" mv ", " git commit", " tee ", "sed -i",
                      " git checkout", " git apply", " git reset", " git stash")
-            if outside or any(v in f" {cmd}" for v in verbs):
+            # `rm <literal>` is judged by its argument, like a redirect:
+            # scratch cleanup (rm of a mktemp file) is free, a variable path
+            # is not resolvable by regex and the sandbox is trusted for it
+            rm_bad = [t for t in re.findall(r"\brm\s+(?:-\w+\s+)*([^\s|;&)]+)", cmd)
+                      if "/" in t and not free(t)]
+            if outside or rm_bad or any(v in f" {cmd}" for v in verbs):
                 mut.append(cmd[:160])
         elif name == "read":
             files.append(a.get("path", ""))
