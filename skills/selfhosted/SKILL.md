@@ -106,6 +106,9 @@ with a screenshot.
 
 - `-e '{"deploy_services": ["<service>"]}'` limits a run to the listed
   service roles.
+- `--skip-tags base` also skips the base setup and the host's
+  pre-tasks: a service deploy in minutes instead of 15. Use it unless
+  the base setup changed or a service image comes from a new registry.
 - A temporary change does not touch the role. Use a runtime setting,
   for example
   `systemctl --user set-property --runtime <unit> CPUQuota=200%`. On
@@ -147,11 +150,13 @@ with a screenshot.
   `git-conventions`, "Pre-commit hooks". In service repos, Renovate
   (`.github/renovate.json`, a regex manager over the `*_image`
   defaults) opens image update PRs against `dev`.
-- The user runs `cz bump` and tags every repo by hand. The agent runs
-  neither. `home-server` uses semver tags from `cz bump`.
-- A service repo that packages one upstream application uses the
-  upstream version (for example `<major>`, then `<major>.1`). The other
-  service repos use `v<semver>`, starting at `v1.0.0`.
+- A release is `git merge --no-ff dev` into `main` with the message
+  `chore: release <tag>`, then an annotated tag on that merge. No repo
+  has a commitizen config. The agent releases only when the user asks.
+- Tags: a service repo that packages one upstream application uses the
+  upstream version plus a counter (`<major>.<n>`, or
+  `<upstream version>-<n>`). `home-server` and the other service repos
+  use `v<major>.<minor>`; a patch adds `.<patch>`.
 - The production host runs tagged releases only. For a change deployed
   there, ask the user to tag a patch release of each changed service
   repo, so the tags match the host.
