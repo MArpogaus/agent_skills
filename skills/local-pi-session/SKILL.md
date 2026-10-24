@@ -109,6 +109,13 @@ Env: `PI_CMD`, `MODEL`, `SUB_TIMEOUT`, `STATUS_LINE`, `HB_INTERVAL`.
   on `PHASE=done`; missing state file exits 3.
 - `driver-lib.sh` — `state_init/get/set` (one `KEY=value` per line),
   `say`, `keep_alive`.
+- `plan-driver.sh <repo> <plan.md> <run-dir> <tasks 1-N>` — the whole
+  work-plan loop for overnight runs: implement, audited review, fix,
+  three rounds per task, `questions.md` as the escape hatch, `done.md`
+  plus `PHASE=done` at the end. Env: `MODEL`, `RULES_FILE` (the repo's
+  hard rules, added to every prompt), `IGNORE` (dirs reviewers skip).
+  Start it with `start-run.sh`. Never clone it into a repo again: a
+  copy drifts, and its audit check goes vacuous unnoticed.
 - `heartbeat.sh`, `watchdog.sh`, `audit.py <session.jsonl> [--allow
   <report>]`, `kill-loop.py` — internals; audit allows writes under
   `/tmp` and to the report only; kill-loop ignores zombies (a

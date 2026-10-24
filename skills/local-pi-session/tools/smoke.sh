@@ -14,13 +14,21 @@ tc() { ev="$ev$(printf '{"message":{"content":[{"type":"toolCall","name":"%s","a
 while [ $# -gt 0 ]; do case $1 in
   --session-dir) sd=$2; shift 2;;
   --session) sess=$2; shift 2;;
-  -p) shift 2;;
+  -p) p=$2; shift 2;;
   *) shift;;
 esac; done
+rp=; case "${p:-}" in *"report to "*) rp=${p#*report to }; rp=${rp%% *};; esac
 [ -n "$sess" ] && echo "resumed-from $sess"
 tc bash '{"command":"true"}'   # every session has at least one call
 case "${FAKE:-ok}" in
   ok)     echo "WP-STATUS: done";;
+  plan)   echo "WP-STATUS: done"
+          [ -n "$rp" ] && { tc bash '{"command":"git diff A..B"}'; tc read '{"path":"src/a.rs"}'
+            printf '## none\nopen: 0\n' >"$rp"; };;
+  plan-block) echo "WP-STATUS: blocked";;
+  plan-findings) echo "WP-STATUS: done"
+          [ -n "$rp" ] && { tc bash '{"command":"git diff A..B"}'; tc read '{"path":"src/a.rs"}'
+            printf '## bug one\nsteps\nstatus: open\nopen: 1\n' >"$rp"; };;
   silent) echo "nothing here";;
   down)   echo "Error: Connection error" >&2; exit 1;;
   review-clean)
@@ -165,6 +173,28 @@ done
 pid=$(ps -eo pid=,args= | awk '$2=="sh" && $3=="'"$here"'/heartbeat.sh"' | awk '{print $1; exit}')
 real_alive "$pid" && { echo "FAIL  heartbeat survives stop-run ($pid)"; fail=$((fail+1)); } \
   || { pass=$((pass+1)); echo "ok    nothing left behind"; }
+
+# --- plan-driver.sh (the universal work-plan loop) --------------------------
+R4=$T/plan; mkdir -p "$R4/repo"
+git -C "$R4/repo" init -q 2>/dev/null
+git -C "$R4/repo" -c user.email=t@t -c user.name=t commit -q --allow-empty -m base
+echo "T: do things" >"$R4/plan.md"
+run "plan-driver: clean rounds finish all tasks" 0 \
+  env FAKE=plan SUB_TIMEOUT=60 "$here/plan-driver.sh" "$R4/repo" "$R4/plan.md" "$R4" 1-2
+grepq "$R4/state.txt" "T2=done" || { echo "FAIL  T2 not done"; fail=$((fail+1)); }
+grepq "$R4/state.txt" "PHASE=done" || { echo "FAIL  PHASE not done"; fail=$((fail+1)); }
+grepq "$R4/done.md" "open tasks: 0" || { echo "FAIL  done.md wrong"; fail=$((fail+1)); }
+
+R5=$T/plan5; mkdir -p "$R5"
+run "plan-driver: blocked task goes open, run finishes" 0 \
+  env FAKE=plan-block SUB_TIMEOUT=60 "$here/plan-driver.sh" "$R4/repo" "$R4/plan.md" "$R5" 1-1
+grepq "$R5/state.txt" "T1=open" || { echo "FAIL  blocked T1 not open"; fail=$((fail+1)); }
+grepq "$R5/log.txt" "plan-driver done" || { echo "FAIL  no end log"; fail=$((fail+1)); }
+
+R6=$T/plan6; mkdir -p "$R6"
+run "plan-driver: endless findings stop at 3 rounds" 0 \
+  env FAKE=plan-findings SUB_TIMEOUT=60 "$here/plan-driver.sh" "$R4/repo" "$R4/plan.md" "$R6" 1-1
+grepq "$R6/state.txt" "T1=open (3 rounds" || { echo "FAIL  T1 not open after 3 rounds"; fail=$((fail+1)); }
 
 echo "---- pass=$pass fail=$fail"
 [ "$fail" = 0 ]
