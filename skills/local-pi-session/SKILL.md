@@ -111,7 +111,8 @@ Env: `PI_CMD`, `MODEL`, `SUB_TIMEOUT`, `STATUS_LINE`, `HB_INTERVAL`.
   `say`, `keep_alive`.
 - `plan-driver.sh <repo> <plan.md> <run-dir> <tasks 1-N>` — the whole
   work-plan loop for overnight runs: implement, audited review, fix,
-  three rounds per task, `questions.md` as the escape hatch, `done.md`
+  three rounds per task, `questions.md` as the escape hatch, an
+  implement step without a commit retried once, then open, `done.md`
   plus `PHASE=done` at the end. Env: `MODEL`, `RULES_FILE` (the repo's
   hard rules, added to every prompt), `IGNORE` (dirs reviewers skip).
   Start it with `start-run.sh`. Never clone it into a repo again: a

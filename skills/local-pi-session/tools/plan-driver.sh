@@ -76,7 +76,7 @@ for n in $(seq "$lo" "$hi"); do
   case "$st" in done*|open*) continue;; esac
   state_set "T$n" doing
   base=$(git -C "$repo" rev-parse HEAD)
-  round=1; voids=0
+  round=1; voids=0; empty=0
   while [ "$round" -le 3 ]; do
     voids=$((voids+1)); [ "$voids" -gt 8 ] && { state_set "T$n" "open (8 void rounds)"; break; }
     [ "$round" = 1 ] && pf=$(impl_prompt "$n") || pf=$(fix_prompt "$n" "$run/review-T$n-r$((round-1)).md")
@@ -88,6 +88,12 @@ for n in $(seq "$lo" "$hi"); do
       state_set "T$n" "open (ask Marcel, see questions.md)"; break
     fi
     if [ "$rc" = 1 ]; then say "T$n round $round: worker ended without the status line"; round=$((round+1)); continue; fi
+    # an implement step without a commit leaves an empty diff, which a
+    # review would pass as CLEAN: retry once, then the task goes open
+    if [ "$round" = 1 ] && [ "$(git -C "$repo" rev-parse HEAD)" = "$base" ]; then
+      [ "$empty" = 1 ] && { state_set "T$n" "open (nothing committed)"; say "T$n: nothing committed twice"; break; }
+      empty=1; say "T$n round 1: worker committed nothing, one retry"; continue
+    fi
     rep=$run/review-T$n-r$round.md
     say "T$n round $round: review of ${base:0:7}..HEAD"
     prev=round\ 1; [ "$round" -gt 1 ] && prev=$run/review-T$n-r$((round-1)).md

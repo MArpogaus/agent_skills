@@ -18,11 +18,19 @@ while [ $# -gt 0 ]; do case $1 in
   *) shift;;
 esac; done
 rp=; case "${p:-}" in *"report to "*) rp=${p#*report to }; rp=${rp%% *};; esac
+# a worker step of plan/plan-findings commits, so the diff is not empty
+case "${FAKE:-}:$rp:${p:-}" in plan::Repo\ *|plan-findings::Repo\ *)
+  repo=${p#Repo }; repo=${repo%%. *}
+  git -C "$repo" -c user.email=t@t -c user.name=t commit -q --allow-empty -m work;;
+esac
 [ -n "$sess" ] && echo "resumed-from $sess"
 tc bash '{"command":"true"}'   # every session has at least one call
 case "${FAKE:-ok}" in
   ok)     echo "WP-STATUS: done";;
   plan)   echo "WP-STATUS: done"
+          [ -n "$rp" ] && { tc bash '{"command":"git diff A..B"}'; tc read '{"path":"src/a.rs"}'
+            printf '## none\nopen: 0\n' >"$rp"; };;
+  plan-empty) echo "WP-STATUS: done"
           [ -n "$rp" ] && { tc bash '{"command":"git diff A..B"}'; tc read '{"path":"src/a.rs"}'
             printf '## none\nopen: 0\n' >"$rp"; };;
   plan-block) echo "WP-STATUS: blocked";;
@@ -195,6 +203,11 @@ R6=$T/plan6; mkdir -p "$R6"
 run "plan-driver: endless findings stop at 3 rounds" 0 \
   env FAKE=plan-findings SUB_TIMEOUT=60 "$here/plan-driver.sh" "$R4/repo" "$R4/plan.md" "$R6" 1-1
 grepq "$R6/state.txt" "T1=open (3 rounds" || { echo "FAIL  T1 not open after 3 rounds"; fail=$((fail+1)); }
+
+R7=$T/plan7; mkdir -p "$R7"
+run "plan-driver: a worker without a commit leaves the task open" 0 \
+  env FAKE=plan-empty SUB_TIMEOUT=60 "$here/plan-driver.sh" "$R4/repo" "$R4/plan.md" "$R7" 1-1
+grepq "$R7/state.txt" "T1=open (nothing committed)" || { echo "FAIL  empty T1 not open"; fail=$((fail+1)); }
 
 echo "---- pass=$pass fail=$fail"
 [ "$fail" = 0 ]
