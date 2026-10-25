@@ -19,6 +19,7 @@ allowed = [args[i + 1] for i, a in enumerate(args) if a == "--allow"]
 
 def free(target: str) -> bool:
     """Give whether writing to target is not a mutation."""
+    target = target.strip("'\"")
     return (
         target.startswith(("/tmp", "tmp"))
         or target == "/dev/null"
