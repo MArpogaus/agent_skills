@@ -50,7 +50,7 @@ contains a mutation.
 pi_call() {  # pi_call <name> <prompt-file>: retry while the model is unreachable
   for wait in 60 120 300 600 900; do
     timeout 3600 pi --model "$MODEL" --session-dir "$RUNS/sessions/$1" \
-      -p "$(cat "$2")" > "$RUNS/$1.md" 2>&1 && return 0
+      -p "$(cat "$2")" </dev/null > "$RUNS/$1.md" 2>&1 && return 0
     grep -q -i -e "connection error" -e "ECONNREFUSED" -e "502" "$RUNS/$1.md" || return 1
     echo "$(date -Is) | $1: model unreachable, retry in $wait s" >> "$RUNS/log.txt"
     sleep "$wait"
@@ -73,7 +73,50 @@ unit 5.
 
 ```bash
 until [ -f "$RUNS/done.md" ]; do
-  pi --model "$MODEL" --session-id night -p "Continue the brief; read $RUNS/status.txt first."
+  pi --model "$MODEL" --session-id night -p "Continue the brief; read $RUNS/status.txt first." </dev/null
   sleep 60
 done
 ```
+
+## Calling pi from scripts
+
+- **stdin.** With `-p`, pi reads a stdin that is not a terminal until
+  EOF before it sends the first request. A script, a pipe or a
+  `subprocess` call without input waits forever with no request in the
+  model server's log. Close stdin (`</dev/null`) or send the whole
+  prompt on stdin: `pi --no-tools --no-session --mode json -p <prompt.md`.
+- **Output limit.** For a custom model without `maxTokens` in
+  `models.json`, pi sends 16384 as `max_tokens` (and assumes a
+  `contextWindow` of 128000). A thinking model spends part of it on
+  thinking. Set both for the model; pi clamps `maxTokens` to the
+  context left after the input:
+
+  ```json
+  {"id": "<model>", "contextWindow": 128000, "maxTokens": 65536}
+  ```
+
+- **Stop reason.** `--mode json` prints one event per line. The last
+  `message_end` event with `role: assistant` holds the text blocks and
+  `stopReason`. Anything other than `stop` (`length`, `error`) is a
+  failed attempt: retry or shrink the batch, never keep the text.
+
+## Batches over a document
+
+One prompt applied to a long document (correct, review, code or
+anonymize its paragraphs) in one wrapper script:
+
+- Split the input into records (a paragraph `[n] ...`, a heading) and
+  send N records per call, so one answer stays well under `maxTokens`.
+- Keep each answer in `cache/<step>/<unit>/NN-<hash>.md`, the hash
+  taken over the full prompt of the batch. A restart runs only missing
+  batches, and a changed prompt, input or batch size never reuses a
+  stale answer.
+- Check each answer before you keep it: the same record ids (and
+  speakers, time marks) as the batch, at least about 70 % of its text,
+  stop reason `stop`. Keep a rejected answer beside it for a look and
+  retry once.
+- Keep only the parts that parse when you join the answers: models add
+  notes before or after the records against the prompt.
+- Write the joined output only when every batch passed, atomically,
+  and only when its text changed, so file-time checks downstream stay
+  quiet.

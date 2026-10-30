@@ -50,6 +50,10 @@ snippets.
   every parallel job), and is the network reachable from the model's
   sandbox (ntfy, GitHub)? Keep a local status file as the primary
   channel either way.
+- Call pi with stdin closed or carrying the prompt, a `maxTokens` that
+  fits the answer, and a check of the stop reason (reference.md,
+  "Calling pi from scripts"). Otherwise a run hangs before its first
+  request, or a cut-off answer passes as done.
 - Check liveness by file times, never by process tables. The Claude
   session and the model run in different sandboxes and see different
   PIDs.
@@ -79,6 +83,9 @@ One directory outside every repo, for example `~/.cache/<project>-night/`:
   path and variable.
 - A work tree on its own branch from a named commit. The user's
   checkout and private files stay untouched.
+
+For one prompt over many records of a document (paragraphs, rows),
+use the batch pattern in reference.md, "Batches over a document".
 
 Rules for the unit prompts: one task each, named exclusions, the exact
 verification command, the commit conventions, the resource limits
