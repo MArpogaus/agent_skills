@@ -41,7 +41,7 @@ while ! stopped; do
         before committing. Conventional commit, never push, ignore the build
         directory and the prototype directories. Then set the finding's
         status line to 'fixed in <commit>' or 'open (not small)'." \
-        >> "$d/fix.log" 2>&1
+        </dev/null >> "$d/fix.log" 2>&1
       say "fix exit $? for: $title"
     done < <(awk '/^## /{t=$0} /^status: open/{print t}' "$d/findings.md")
   fi
