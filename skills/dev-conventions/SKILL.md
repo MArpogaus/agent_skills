@@ -35,6 +35,12 @@ attribution and the report format.
   delete, reuse, a config or one line. Use it unless it fails. State it
   when the choice is not obvious. Delete what has no clear reason to
   exist.
+- **Design before code** (section 1, "Design before code"). A new
+  project or pipeline starts with an agreed data flow, file layout and
+  tooling, not with a script.
+- **Discussion is not a go** (section 2). While the user discusses,
+  plans or asks for an opinion, answer and plan; build only after an
+  explicit go for the whole plan.
 - **Research before you build** (section 1, "Research order for a new
   feature"). A reimplementation is a defect.
 - **Blockers stop that part of the work.** Interactive: ask the
@@ -67,6 +73,20 @@ The simplest solution wins, over taste, habit and "best practice".
      it for ideas, then write the simplest version yourself.
 
   Name what you found, with links, before you write code.
+
+- **Design before code.** For a new project, pipeline or restructure,
+  agree with the user on these first, in the chat:
+  1. the data flow: steps, their inputs and outputs, and which outputs
+     the user edits by hand;
+  2. the file layout: one folder per step, named after the step, files
+     named after the unit of work (the sample, person or run). A
+     subfolder per unit only where a step writes many files;
+  3. the tooling: a workflow manager for a pipeline of file-producing
+     steps (DVC as in `ml-project`, or Snakemake), existing tools before
+     scripts.
+
+  Hand-written skip, restart, caching or dependency logic is a sign of
+  the wrong tool: stop and raise it before you write more of it.
 
 - **No special treatments.** No registries, mixins, plugins, frameworks
   or wrappers for one use. No class where a function does. No generator
@@ -145,7 +165,14 @@ The simplest solution wins, over taste, habit and "best practice".
   items, not questions.
 - **"Do we need X?" is a question:** answer, change nothing.
 - **"Plan first", "discuss first", "report first":** no edits until the
-  user agrees. Plan in the chat unless the user asks for a file.
+  user agrees. Plan in the chat unless the user asks for a file. The
+  same holds when the user discusses, asks "what do you think", says
+  "rethink" or weighs options: wait for an explicit go. An agreement to
+  one point is not a go for the whole plan. Do not draft code in
+  parallel.
+- **The user's proposal gets a fair hearing.** When the user proposes a
+  tool or design, weigh it on its merits against what exists. Say
+  plainly when it is better, and switch. Do not defend what you built.
 - **Never in code:** no open question in a comment or a doc.
 - **Outward text is a draft.** Show issue replies, posts, emails and
   pull request texts to the user before you send them. No emojis, no
@@ -156,11 +183,10 @@ The simplest solution wins, over taste, habit and "best practice".
   chat. Make no HTML page, artifact or chart unless the user asks for
   one.
 - **Language.** The user writes German, English or both, fast and with
-  typos. Chat replies use the language of the prompt. A mixed prompt
-  counts as English. Technical explanations of code, models and fixes
-  are in English. Files, comments, commit messages and notification
-  posts are English, unless the file around them is German (agenda:
-  `gtd`). German text uses German spelling (ß, 15.000).
+  typos. Read the intent; do not ask about wording. Chat replies are
+  concise English: the result first, then what the user must do.
+  Files, comments, commit messages and notification posts are English,
+  unless the file around them is German (agenda: `gtd`). German text uses German spelling (ß, 15.000).
 - **"Sorry, wrong terminal"** means: ignore that prompt and continue the
   earlier task.
 - **Be honest and plain.** Give a critical opinion directly. Explain
@@ -170,6 +196,9 @@ The simplest solution wins, over taste, habit and "best practice".
 
 - **Measure every claim** (numbers, citations, "raises X") by running
   code or reading the source (`gh api repos/O/R/contents/PATH`).
+- **Do the checks you can do yourself.** Never hand a check back to the
+  user that your tools can run (references, logs, file states). On "is
+  it just noise?", investigate before you answer.
 - **Install tools for your own use** as `sandbox-env` says, or name
   what is not verified.
 - **Reproduce in the user's real setup** (configuration, window size,
@@ -307,6 +336,9 @@ Always:
 - **Other agents.** "Another agent works on X": do not touch X. "Just
   file issues": file issues, fix nothing.
 - **"Where are we?"**: done, running, next, blocked.
+- **The user runs the job.** When the user waits to start or restart a
+  job on the host, say explicitly when it is safe and give the exact
+  command.
 - **End of session.** Run the `session-finish` skill once per session;
   its description names the triggers.
 
@@ -332,6 +364,12 @@ Always:
   path. Never clone around it or push from a local copy.
 - **The working directory can reset:** `cd` per command or `git -C`.
 - **Do not edit what a running job reads.** Wait, or use a worktree.
+  Bash reads a running script from the file: never edit it in place.
+- **Confidential data.** When the user marks data as confidential,
+  never read its content, also not when asked to "read" it. Check by
+  structure: counts per output format compared across units, file
+  times against the inputs, synthetic data. Put the restriction into
+  every subagent brief.
 - **Commands for the host:** give the exact command or a script file.
 
 ## 7. Style
