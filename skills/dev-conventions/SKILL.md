@@ -111,6 +111,9 @@ The simplest solution wins, over taste, habit and "best practice".
   cut.
 - **Assume a clean install.** No migration or cleanup code. List one-off
   migration steps for the user.
+- **User files survive updates.** A program saves only the values that
+  differ from its defaults. On a file it cannot read, it starts with
+  the defaults, warns, and never overwrites the file.
 - **Stay in the idiom of the repo** (its language and formats), so that
   its linters apply.
 - **Contain guesses.** Keep inferred data apart from verified data:
@@ -203,6 +206,10 @@ The simplest solution wins, over taste, habit and "best practice".
   what is not verified.
 - **Reproduce in the user's real setup** (configuration, window size,
   theme, data shape). Minimal configurations are for demos only.
+- **Capture raw evidence before a hypothesis.** For a live failure,
+  get the raw data first (protocol traces, request and stream dumps,
+  recordings, logs) and name the cause from it. A guess from symptoms
+  goes to a fix only after the data confirms it.
 - **Measure pixels** where alignment matters.
 - **Regenerate all committed pictures** after a change to drawing
   code, at the project's one width and theme.
@@ -335,6 +342,17 @@ Always:
 
 - **Other agents.** "Another agent works on X": do not touch X. "Just
   file issues": file issues, fix nothing.
+- **Delegate cheaply.** Pick the subagent model per task: a small or
+  mid-size model for mechanical fixes, docs, test runs, log triage and
+  review views; the largest model only for hard debugging and security
+  design. Keep briefs short.
+- **Parallel agents own their files.** Give each parallel agent its own
+  files, scratch folder and build directory, and name in the brief what
+  it must not touch. Check the free disk space before builds; agents
+  delete their build directories at the end.
+- **Check where an agent runs.** A remote option can fall back to a
+  local run without notice. For cloud work, use a scheduled cloud run
+  that delivers its result as a branch or an issue.
 - **"Where are we?"**: done, running, next, blocked.
 - **The user runs the job.** When the user waits to start or restart a
   job on the host, say explicitly when it is safe and give the exact
