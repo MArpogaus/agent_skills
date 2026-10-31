@@ -13,6 +13,17 @@ metadata: {stack: rust, requires: [dev-conventions, git-conventions, sandbox-env
 
 # Skill: Rust Development
 
+## Hard rules
+
+- Run cargo through the toolchain env in the agent's home, never in the
+  user's environment.
+- Pass `--locked` to every cargo build, clippy and test.
+- Build the binary the user runs into the repository's `target/`;
+  parallel agents use their own `CARGO_TARGET_DIR`.
+- Run fmt, clippy with `-D warnings` and the tests of each changed crate
+  before a commit, and the workspace form before a push.
+- Never run `cargo update` for dependencies you did not add.
+
 ## Toolchain and environment
 
 - Install the toolchain and the native build dependencies (`pkg-config`,
@@ -27,6 +38,11 @@ metadata: {stack: rust, requires: [dev-conventions, git-conventions, sandbox-env
   example `target/debug/<bin>`. Build the binary the user runs into that
   directory. A build in a separate `CARGO_TARGET_DIR` leaves the user on
   a stale binary.
+- Parallel agents in separate worktrees each build into their own
+  `CARGO_TARGET_DIR`. A shared one links a crate of another worktree
+  without an error, because cargo gives the same crate the same artifact
+  hash. Only the final build after the merge goes into the repository's
+  `target/`.
 
 ## Check pipeline
 
@@ -55,6 +71,9 @@ cargo test -p <crate> --locked
   distribution, and `cargo deny` in a separate job.
 - `.github/dependabot.yml` adds the `cargo` ecosystem (`git-conventions`,
   "Dependabot").
+- Settings structs that serde reads from a user file carry
+  `#[serde(deny_unknown_fields)]`. It has no effect through an
+  `untagged` enum: put it on the struct inside the variant.
 
 ## Workspace layout
 
@@ -80,7 +99,6 @@ docs/  mkdocs.yml      MkDocs site
 - The docs are a MkDocs site in `docs/`.
 - `docs/decisions.md` holds numbered decision records (`D1`, `D2`, ...).
   The roadmap and the other docs refer to decisions by number.
-- A project can keep `docs/ideas.md` as design notes.
 - `docs/roadmap.md` has milestones. Each milestone has a goal, a scope
   and an exit criterion. A milestone is done when its exit criterion
   holds.
