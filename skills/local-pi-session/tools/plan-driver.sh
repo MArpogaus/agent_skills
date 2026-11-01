@@ -85,7 +85,7 @@ for n in $(seq "$lo" "$hi"); do
     rc=$?
     [ "$rc" = 2 ] && { say "model unreachable, driver exits for the heartbeat"; exit 0; }
     if grep -q "^T$n:" "$run/questions.md" 2>/dev/null || grep -q "WP-STATUS: blocked" "$run/T${n}i$round.md"; then
-      state_set "T$n" "open (ask Marcel, see questions.md)"; break
+      state_set "T$n" "open (ask the user, see questions.md)"; break
     fi
     if [ "$rc" = 1 ]; then say "T$n round $round: worker ended without the status line"; round=$((round+1)); continue; fi
     # an implement step without a commit leaves an empty diff, which a
