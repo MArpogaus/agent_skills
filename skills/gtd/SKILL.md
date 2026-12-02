@@ -29,8 +29,9 @@ repo's `main`.
 - Read `AGENTS.md` before the first edit in a session.
 - Run `git -C <agenda repo> status --short` before each edit. A sync
   client and open Emacs buffers also write these files. Never revert
-  or overwrite changes that you did not make. When a file you want to
-  change has such changes, stop and tell the user.
+  or overwrite changes that you did not make. When they only add
+  lines, commit them first in a commit of their own, then make your
+  edit. When they delete or change existing entries, stop and ask.
 - Ask before you set `DONE` or `KILL` and before you delete text. "X is
   done" from the user is the consent. Do not ask again. Autonomous:
   skip the edit and list the item under "Open" in the final report.
