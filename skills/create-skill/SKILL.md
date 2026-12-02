@@ -31,7 +31,7 @@ Commit the change with the type `docs(<skill>):`.
   `reference.md` beside it, or a `reference/` folder when there are
   several files. One line in `SKILL.md` says when to read it.
 - Every `SKILL.md` over 600 words has `## Hard rules` as its first H2.
-  It holds 5 to 10 short imperative bullets: the rules that the agent
+  It holds at most 10 short imperative bullets: the rules that the agent
   breaks most. The sections below do not restate them.
 - Write only what tools do not enforce. Do not restate what a linter,
   formatter or pre-commit hook already checks.
