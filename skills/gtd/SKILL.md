@@ -4,9 +4,11 @@ description: >
   The user's GTD routine in the Org agenda at `<agenda repo>`: capture
   ("gtd: ..." and "<project>: ..."), the day review ("Tagesreview"),
   inbox triage one project at a time, the retro with its journal entry,
-  the weekly review, and how an agent in another repo records a blocker
-  or follow-up there. Use when the session runs in the agenda workspace
-  or must leave a task for the user. Use when the user says "gtd",
+  the weekly review, focus on one main thing, dispatching work to its
+  own session, mail drafts and meeting notes, and how an agent in
+  another repo records a blocker or follow-up there. Use when the
+  session runs in the agenda workspace or must leave a task for the
+  user. Use when the user says "gtd",
   "Tagesreview", "Retro", "Wochenreview" or "inbox".
 license: MIT
 compatibility: claude-code opencode
@@ -36,8 +38,9 @@ repo's `main`.
   done" from the user is the consent. Do not ask again. Autonomous:
   skip the edit and list the item under "Open" in the final report.
 - Archiving (section 5) is a move and needs no question.
-- Never send mail. Mail drafts go into a code block for the user to
-  copy.
+- The agenda session plans and records. It does not do the work
+  (section 2, "Dispatch").
+- Never send mail. Mail drafts follow section 6.
 - The agenda links to a note. It never copies the content of the note.
 - Write entries in the language of the entries around them.
 
@@ -58,12 +61,15 @@ An agent in another workspace records a blocker or a follow-up for
 the user like this:
 
 1. Check the agenda state as the hard rules say.
-2. Add `* TODO <project>: <one-line summary>` to `inbox.org` with the
-   `/Entered on/` line. Below it, one or two lines: what blocks, and
-   a link to the issue or the commit.
-3. Commit in the agenda repo with `git -C <agenda repo>`.
+2. A blocker: add `* TODO <project>: <one-line summary>` to `inbox.org`
+   with the `/Entered on/` line. Below it, one or two lines: what
+   blocks, and a link to the issue or the commit.
+3. A follow-up: add a `TODO` under the project's `Tasks` in `gtd.org`,
+   sorted as `AGENTS.md` says, with the `/Entered on/` line and a link.
+   The retro sums the new follow-ups up.
+4. Commit in the agenda repo with `git -C <agenda repo>`.
 
-Autonomous: when `<agenda repo>` is missing or read-only, or `inbox.org`
+Autonomous: when `<agenda repo>` is missing or read-only, or the file
 has changes you did not make, do not edit it. List the item under
 "Open" in the final report, and in the GitHub issue when
 `dev-conventions` section 2 allows one.
@@ -75,14 +81,40 @@ Keep the details in the issue. The inbox item is a pointer.
 The agent shell sends "Tagesreview nach AGENTS.md." as its first message
 when the agenda session starts.
 
-1. Read the last journal entry, especially its field for tomorrow.
-2. Read the calendar for today and the next 14 days. Read the mail
-   since the date of the last journal entry. Use the mail and calendar
-   connector, read only.
-3. Report in at most 30 lines: today's appointments, deadlines and
-   scheduled tasks; the `NEXT` tasks; the inbox count; the mail that
-   asks for an action.
-4. Propose at most three tasks for the day.
+1. Check that the mail and calendar connector answers. When it does
+   not, say so in one line and go on without mail and calendar.
+2. Read the last journal entry, especially its field for tomorrow.
+3. Read the calendar for today and the next 14 days. Read the mail
+   since the date of the last journal entry. Use the connector, read
+   only.
+4. Report short: the inbox first (count and the items that need a
+   decision today), then one bullet per project or topic with what is
+   due, scheduled or asked for by mail. No detail the user did not ask
+   for.
+5. Propose the main thing of the day, at most two small ones, and the
+   first action. Everything else is "not today". When the user
+   agrees, the main thing goes first in every later "what's next".
+
+### Dispatch
+
+Work that takes more than about 15 minutes, or happens in another repo
+or folder, runs in a session of its own. Write a brief of a few lines
+(goal, repo, done when) for the user to start it, and record the task
+in the agenda. Questions, captures, triage and mail drafts stay in the
+agenda session.
+
+### Focus
+
+The user-level instructions hold the focus rules for every agent. The
+agenda session also:
+
+- plans one admin block after the day review for mail, payments and
+  calls;
+- posts check-ins at the times the user set, on the notification
+  channel the user named (`ntfy-channel`): "Still on <main thing>?",
+  no reply needed;
+- in the weekly review, picks with the user at most one side project
+  for the week, with a fixed time window. The others rest.
 
 ## 3. Inbox triage
 
@@ -101,12 +133,16 @@ apply it, commit, then go to the next project.
    projects. Triage what is left in the inbox (section 3).
 3. Read today's agent sessions. All of the user's sessions share one
    agent home. Read the transcripts that changed today in
-   `~/.claude/projects/` of that home (opencode: the sessions in
-   `~/.local/share/opencode/opencode.db`). Extract the user's messages
-   and look for what went well, what went badly, and decisions.
+   `~/.claude/projects/` of that home, and the agent shell transcripts
+   in `<agenda repo>/.agent-shell/transcripts/` (opencode: the sessions
+   in `~/.local/share/opencode/opencode.db`). Extract the user's
+   messages and look for what went well, what went badly, and
+   decisions. Count the interactive sessions that ran in parallel, and
+   check whether the main thing got done.
 4. Write the journal entry in the date tree of `journal.org` with the
    fields `AGENTS.md` names, one line each. They cover what is done,
-   what went well, what went badly, decisions and tomorrow.
+   what went well, what went badly, decisions and tomorrow. The field
+   for tomorrow starts with the main thing of the next day.
 5. Commit.
 
 ## 5. Weekly review ("Wochenreview")
@@ -117,7 +153,19 @@ apply it, commit, then go to the next project.
    ago.
 3. List deadlines in the next 14 days.
 4. Move `DONE` and `KILL` entries to the archive file beside their
-   file, whole subtrees only. Commit.
+   file, whole subtrees only.
+5. Pick the side project of the week (section 2, "Focus"). Commit.
+
+## 6. Mail, meetings and dates
+
+- Mail drafts go into a code block: one sentence per line, no hard
+  wraps, the form of address (du or Sie) that the user uses with the
+  recipient. Never send. Say when no connector can place a draft in
+  the drafts folder.
+- Meeting notes go into the project's Denote note: questions,
+  decisions and dates. Follow-ups go to the project's tasks.
+- Resolve "tomorrow", "next week" and weekdays to absolute dates in
+  every entry and note.
 
 ---
 
