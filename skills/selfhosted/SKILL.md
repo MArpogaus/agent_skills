@@ -163,6 +163,10 @@ with a screenshot.
 
 ## Security
 
+- No endpoint without authentication on a public site. The proxy
+  site of a service lets through only the paths its clients need.
+  Block framework routes that work without login at the proxy; do not
+  only limit their size.
 - Keep the WAF rules strict. Raise a limit for one path
   instead of adding an exception or disabling a rule.
 - Secrets live in Ansible Vault. Machine secrets are 48 alphanumeric
