@@ -1,7 +1,7 @@
 # Emacs Package: reference
 
-Read this before you build or debug an overlay-heavy UI, a pixel test or
-a demo recording.
+Read this before you build or debug an overlay-heavy UI, a pixel test, a
+CI test failure or a demo recording.
 
 ## Display properties and overlay strings
 
@@ -94,6 +94,9 @@ a demo recording.
   after a change.
 - `format-mode-line` with a FACE argument attaches no face to the
   returned string. Add the face after the call.
+- `font-at` answers for fallback fonts too. To test the font of a
+  face, compare `(font-get font :family)` with that of a plain `x` in
+  the same buffer under the same face.
 - `char-displayable-p` answers for the character set, not the font. On a
   graphical frame ask `(internal-char-font nil CHAR)` and keep a
   plain-text fallback. Nerd font glyphs always need this.
@@ -160,6 +163,15 @@ Elsewhere:
   their own job: `sudo apt-get install -y xvfb emacs-gtk`, then
   `xvfb-run make <pixel-test target>`. The project's Makefile defines
   that target. In batch the tests `skip-unless (display-graphic-p)`.
+
+## CI test failures
+
+- The CI Emacs has no PNG support. Guard image tests with
+  `(skip-unless (image-type-available-p 'png))`.
+- Emacs 29 ERT binds `debug-on-error` to t. A test of code under
+  `with-demoted-errors` binds it to nil.
+- The pre-push `check-declare` needs the `ext:` prefix for declarations
+  of functions from C files.
 
 ## Demo recordings
 

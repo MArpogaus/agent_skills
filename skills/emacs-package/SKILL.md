@@ -30,7 +30,8 @@ metadata: {stack: emacs, requires: [git-conventions]}
 
 Read [reference.md](reference.md) before you build or debug overlays,
 display properties, margins, fringes, header lines or scrolling over tall
-blocks. Also read it before pixel tests, before demo GIFs, and before you
+blocks. Also read it before pixel tests, before you debug a CI test
+failure, before demo GIFs, and before you
 review a package that comes from a configuration.
 
 ## Start from the template
@@ -159,7 +160,8 @@ the author's configuration covers by accident:
 Stub with `cl-letf`, use `with-temp-buffer` for buffer logic, and keep
 the suite runnable in batch without a window system. A stub that
 records where the real function would act (a tab switch that notes the
-buffer) proves nothing.
+buffer) proves nothing. A test calls what the package hooked in. It
+never runs a whole foreign hook.
 
 ## Dependencies and user options
 
