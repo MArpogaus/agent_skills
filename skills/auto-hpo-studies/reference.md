@@ -71,8 +71,8 @@ value in `$STATE/iter`.
 
 1. `git log --grep "<target-id> done:"` finds a commit: report the
    study as finished and stop.
-2. `hpo_study.md` has no `## <target-id>` section: go to step 1. Ask only for the items of step 1
-   that the user did not give.
+2. `hpo_study.md` has no `## <target-id>` section: go to step 1. Ask
+   only for the items of step 1 that the user did not give.
 3. No state files and no `launched` row, or row `<N>` is `committed`,
    `reverted` or `failed`: go to step 10.
 4. `status` is `running` and a non-zombie process is in the session
@@ -93,5 +93,5 @@ value in `$STATE/iter`.
 - **GridSampler counts a failed trial as visited.** Enqueue the grid
   points that are missing, call `optimize(catch=(Exception,))` and exit
   non-zero while the grid is incomplete.
-- **Log with `mlflow` directly.** `MLflowCallback` is deprecated and
-  cannot nest runs.
+- **Trials write files; the tracking script logs them** (`ml-project`,
+  "Experiment tracking with MLflow"). Do not use `MLflowCallback`.

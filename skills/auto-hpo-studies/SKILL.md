@@ -53,8 +53,7 @@ commit, as `git-conventions` says.
 - **Target ID**: a label for commits and MLflow tags. Use the DVC
   `foreach` item of the target (see `ml-project`, "Pipeline: DVC or
   Snakemake").
-- **Config file**: `params/<target-id>.yaml` (see `ml-project`,
-  "Pipeline: DVC or Snakemake").
+- **Config file**: `params/<target-id>.yaml` (same section).
 - **Search space**: a table of parameters of `params/<target-id>.yaml`
   with initial value, range, step and group (learning rate and
   schedule, capacity or regularisation).
@@ -72,9 +71,10 @@ commit, as `git-conventions` says.
   pipeline with more than one stage, use the command that runs all
   stages. Append the tracking script of `ml-project`.
 
-Write this as the header of a `## <target-id>` section of `hpo_study.md` at the repo root. "The log" and "log row" mean that section and its rows. The log
-uses the row format below, not the manual study format of
-`ml-project`.
+Write this as the header of a `## <target-id>` section of
+`hpo_study.md` at the repo root. "The log" and "log row" mean that
+section and its rows. The log uses the row format below, not the manual
+study format of `ml-project`.
 
 ### 2. Fetch the current metrics
 
@@ -130,9 +130,9 @@ in the order of the search-space table. A parameter is settled when its
 last 2 changes were `reverted`, or when the next step leaves its range.
 A `failed` row counts like `reverted` toward "settled". Never repeat a
 change that the log shows as `reverted` or `failed`, except after a
-config error (step 9). When every parameter of the row's
-action is settled and no stop criterion holds, record a blocker
-(first hard rule).
+config error (step 9). When every parameter of the row's action is
+settled and no stop criterion holds, record a blocker (first hard
+rule).
 
 ### 5. Apply the change
 
@@ -178,9 +178,9 @@ better).
   below). Set the row status to `reverted`.
 - Failed run: restore the config and the outputs. Set the row status
   to `failed`, never `reverted`. When the log shows a config error,
-  fix the config and launch the same change in a new row. A missing or broken
-  dependency is a blocker (`dev-conventions`, "Hard rules"). Restore
-  command:
+  fix the config and launch the same change in a new row. A missing or
+  broken dependency is a blocker (`dev-conventions`, "Hard rules").
+  Restore command:
 
   ```bash
   git checkout -- params/<target-id>.yaml dvc.lock \
@@ -194,7 +194,8 @@ Stop when one of these is true:
 1. **Target reached**: `min_val_loss <= target_loss`.
 2. **Plateau**: the last `patience` iterations each gave
    `improvement < min_delta`, with `min_delta` computed from the last
-   kept `min_val_loss` before that iteration. Skip `failed` rows in this count.
+   kept `min_val_loss` before that iteration. Skip `failed` rows in
+   this count.
 3. **Max iterations**: the number of the last log row reaches
    `max_iter`.
 4. **Search space exhausted**: all search-space parameters are
@@ -222,12 +223,9 @@ row `<N>` with `git log --grep "<target-id> iter <N>:"`.
 
 ## Resume after interruption
 
-On load, follow `reference.md`, "Resume", before step 1.
-
-## Optuna studies
-
-For a study that runs on Optuna instead of this loop, read
-`reference.md`, "Optuna studies".
+On load, follow `reference.md`, "Resume", before step 1. For a study
+that runs on Optuna instead of this loop, read `reference.md`, "Optuna
+studies".
 
 ---
 
