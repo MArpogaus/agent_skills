@@ -22,8 +22,8 @@ skill is a stack skill. It adds the rules of its stack and wins where
 it differs from this skill. Where two stack skills differ, the one
 that names the case more narrowly wins.
 
-Read `reference.md` when you spawn a subagent, script a destructive
-step or write `findings.md`.
+Read `reference.md` when you spawn a subagent, brief a fixer that
+writes tests, script a destructive step or write `findings.md`.
 
 ## Hard rules
 
@@ -43,8 +43,6 @@ step or write `findings.md`.
   Never switch or reset over them: use a worktree, or ask. Never drop
   a stash of the user's edits.
 - **No comments in code** (section 7).
-- **A review loop that is not clean after three rounds stops for a
-  cause analysis** (section 4.2).
 
 ## 1. Design principles
 
@@ -79,7 +77,7 @@ step or write `findings.md`.
   for a file you can write by hand.
 - **Scripts stay dumb:** one task, explicit paths and arguments, no
   mode switches. One config or script per variant.
-- **Rare cases** (principle 1): no code for them, no re-validation of
+- **Rare cases** (principle 1): no re-validation of
   library arguments, no magic, no hacks. For a rare case, ask
   (autonomous: record a blocker) and add no rule.
 - **Explicit configuration:** experiment configs list every option,
@@ -111,7 +109,8 @@ step or write `findings.md`.
    weaken a test or rule to pass it.
 2. Interactive (section 5): ask each decision and each confirmation
    that is the user's with the question tool (Claude Code:
-   `AskUserQuestion`), as principle 6 says. Never write "I take X
+   `AskUserQuestion`), as principle 6 says. A safe default is stated
+   as "Default: X" with its reason and not asked. Never ask "I take X
    unless you object". Do the same on "ask me" or "interview me".
    - **Evidence in the chat, then a short question.** Write the
      evidence as chat text first. Then ask one short question with
@@ -242,10 +241,8 @@ available.
      one reviewer with all views, at high effort.
    - Research and analysis code: two clean rounds of the Bugs and
      Results views end the loop.
-5. **Not clean after three rounds:** stop and find the cause
-   (principle 12). Typical causes: fixes that add text or code, an
-   ambiguous rule, a view that drifts, a scope that is too wide. Fix
-   the cause, then start a new loop.
+5. **Round 3 still has a breaks or endangers finding:** stop and find
+   the cause (principle 12). Fix it, then start a new loop.
 6. Report what changed, what was rejected and what is open.
 
 ## 5. Interactive and autonomous sessions
@@ -295,7 +292,7 @@ Always:
   app can write to the repo.
 - **One topic per session** (principle 9). Hand over through the
   agenda and `HANDOFF.md` (`knowledge-management`, section 1), then
-  start a fresh session.
+  ask the user to start a fresh session.
 - **"Where are we?"**: done, running, next, blocked.
 - **The user runs the job.** When the user starts or restarts a job on
   the host, say when it is safe and give the exact command or a script.

@@ -1,10 +1,5 @@
 # dev-conventions: reference
 
-Read "Reviewer brief" and "Subagent pitfalls" when you spawn an agent.
-Read "Tests and reviews" when a fixer or an author writes tests. Read
-"Destructive steps" before you delete or sync data. Read "findings.md"
-for a written review.
-
 ## Watchdog
 
 The autonomous watchdog (`SKILL.md`, section 5) is a wake-up that
@@ -48,9 +43,8 @@ find nothing that matters, answer "clean".
 
 ## Subagent pitfalls
 
-- **Stale rules:** a subagent sees AGENTS.md and CLAUDE.md as of the
-  session start. Say "read it from disk, it changed this session" and
-  check a "stale" finding with `grep` before you act on it.
+- **Stale rules:** check a "stale" finding with `grep` before you act
+  on it; a subagent may have read an older AGENTS.md.
 - **Wrong base:** `isolation: worktree` can start on another branch's
   head. The brief names the base commit.
 - **Sizing:** to estimate a run, time one unit, then stop. Never run
