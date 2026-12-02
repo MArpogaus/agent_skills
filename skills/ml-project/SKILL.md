@@ -1,12 +1,12 @@
 ---
 name: ml-project
 description: >
-  Research ML project conventions: DVC pipeline orchestration,
-  MLflow experiment tracking, HPO study logs, paper-oriented
-  code structure, per-target model configs, and reproducible
-  figure generation. Use when setting up or changing the experiment
-  code of a research project, or in a repo with `dvc.yaml`,
-  `params.yaml` or an `mlruns/` directory.
+  Research ML project conventions: DVC or Snakemake pipeline
+  orchestration, MLflow experiment tracking, HPO study logs,
+  paper-oriented code structure, per-target model configs, and
+  reproducible figure generation. Use when setting up or changing the
+  experiment code of a research project, or in a repo with `dvc.yaml`,
+  `Snakefile`, `params.yaml` or an MLflow store.
 license: MIT
 compatibility: claude-code opencode
 metadata: {stack: ml, requires: [dev-conventions, git-conventions, python-dev]}
@@ -16,57 +16,55 @@ metadata: {stack: ml, requires: [dev-conventions, git-conventions, python-dev]}
 
 ## Hard rules
 
-- Scripts read CLI arguments only, never `params.yaml`. Interpolate
-  each global parameter into `cmd`, for example
+- Scripts read CLI arguments only, never `params.yaml`. The pipeline
+  interpolates each global parameter into the command, for example
   `--max-epochs ${train.max_epochs}`. The per-target file is the one
-  exception. Pass it as `--config params/${item}.yaml`. List it under
-  `params:` (`- params/${item}.yaml:`), not under `deps:`.
-- `params.yaml` and `dvc.yaml` are the single source of truth. Write
-  no wrapper scripts (`train.sh`) around them.
+  exception. Pass it as `--config params/${item}.yaml`.
+- `params.yaml` and the pipeline file (`dvc.yaml` or `Snakefile`) are
+  the single source of truth. Write no wrapper scripts (`train.sh`)
+  around them.
 - Never tune the seed. Keep it fixed and fix a bad fit with the
   hyperparameters.
-- Never delete an experiment variant (a `dvc.yaml` entry or its config
+- Never delete an experiment variant (a pipeline entry or its config
   file) or change what its name means. Tuning the values in
   `params/<target>.yaml` is allowed.
 - Never regenerate `data/` to make a failing test pass.
 - Docs describe the method and how to run it. Results live in result
   files, reports and slides, not in docs.
+- Generate every replication table from the result files and
+  `truth.json`. Never type one.
+
+Read `reference.md` for the templates, the Snakemake details and the
+tracking pitfalls.
 
 ## Project structure
 
 ```
 <project>/
 ├── data/
-│   ├── raw/                 # DVC-tracked input (`dvc add data/raw`)
+│   ├── raw/                 # input (`dvc add data/raw`)
 │   └── processed/           # pipeline stage outputs
-├── results/                 # DVC-tracked experiment outputs
+├── results/                 # experiment outputs
 ├── figures/                 # Paper figures (committed)
 ├── logs/                    # Training logs (gitignored)
-├── mlruns/                  # MLflow runs (gitignored)
+├── mlflow.db                # MLflow store (gitignored)
 ├── scripts/                 # CLI entry points
 │   ├── prepare_features.py
 │   ├── split_data.py
 │   ├── train.py
 │   ├── evaluate.py
+│   ├── track.py             # logs result files into MLflow
 │   └── hpo.py
-├── src/
-│   └── <package>/
-│       ├── __init__.py      # docstring + monkey-patches
-│       ├── data.py          # Data loading / preprocessing
-│       ├── distributions.py # Custom distribution definitions
-│       ├── models.py        # Model builders
-│       ├── simulations.py   # numpy-only DGPs with known truth
-│       └── utils.py         # I/O helpers, logging, config
-├── test/
-│   ├── README.md            # what the tests guarantee + where truth comes from
-│   ├── conftest.py
-│   ├── test_data.py
-│   └── test_models.py
-├── params/
-│   ├── target_a.yaml        # Per-target hyperparameters
-│   └── target_b.yaml
-├── params.yaml              # Global DVC pipeline params
-├── dvc.yaml                 # DVC pipeline definition
+├── src/<package>/           # at most 5 modules besides __init__.py
+│   ├── data.py              # Data loading / preprocessing
+│   ├── distributions.py     # Custom distribution definitions
+│   ├── models.py            # Model builders
+│   ├── simulations.py       # numpy-only DGPs with known truth
+│   └── utils.py             # I/O helpers, logging, config
+├── test/                    # README.md, conftest.py, test_*.py
+├── params/<target>.yaml     # Per-target hyperparameters
+├── params.yaml              # Global pipeline params
+├── dvc.yaml                 # or Snakefile
 ├── dvc.lock                 # Locked pipeline (committed)
 ├── hpo_study.md             # HPO phase log
 ├── pyproject.toml           # (see python-dev skill)
@@ -74,206 +72,64 @@ metadata: {stack: ml, requires: [dev-conventions, git-conventions, python-dev]}
 └── README.org               # Paper reference + reproduction guide
 ```
 
-### Package philosophy
+Scripts are thin CLI wrappers that call package functions. Use
+`argparse`. Scripts never import from other scripts and have no mode
+switches (`dev-conventions`, "1. Design principles"). Each variant
+gets its own config file or pipeline entry (template: `reference.md`,
+"CLI script template").
 
-Keep `src/<package>/` to at most 5 modules besides `__init__.py`.
-Scripts are thin CLI wrappers that call package functions.
+Register custom distributions or layers into third-party libraries in
+`src/<package>/__init__.py`, so that the patch runs once at import,
+before any model code (template in `reference.md`).
 
-### `__init__.py` for monkey-patching
+## Pipeline: DVC or Snakemake
 
-Register custom distributions or layers into third-party libraries
-in `__init__.py`, so that the patch runs once at import, before any
-model code:
-
-```python
-"""<One-line package summary>."""
-
-# Importing the module registers the custom distributions upstream.
-from <package> import distributions  # noqa: F401
-```
-
-## DVC pipeline design
-
-Intermediate pipeline outputs are Feather files
+DVC and Snakemake are equal choices. One project uses one of them.
+Both run each stage per target (DVC `foreach ${targets}`, Snakemake
+`expand`). Intermediate outputs are Feather files
 (`pd.read_feather`, `DataFrame.to_feather`).
 
-### params.yaml: global configuration
-
-```yaml
-targets: [<target-a>, <target-b>]
-
-data:
-  raw_path: data/raw
-  processed_path: data/processed
-
-split:
-  train_ratio: 0.7
-  val_ratio: 0.15
-  test_ratio: 0.15
-  seed: 42
-
-train:
-  max_epochs: 500
-  patience: 50
-  batch_size: 256
-```
-
-The per-target values live only in
-`params/<target>.yaml`.
-
-### dvc.yaml: foreach over targets
-
-Run each stage per target with DVC `foreach`:
-
-```yaml
-stages:
-  prepare_features:
-    foreach: ${targets}
-    do:
-      cmd: >-
-        python scripts/prepare_features.py --target ${item}
-        --input ${data.raw_path} --output ${data.processed_path}/${item}
-      deps:
-      - ${data.raw_path}
-      - scripts/prepare_features.py
-      params:
-      - data
-      outs:
-      - ${data.processed_path}/${item}/features.feather
-
-  split_data:
-    foreach: ${targets}
-    do:
-      cmd: >-
-        python scripts/split_data.py
-        --input ${data.processed_path}/${item}/features.feather
-        --outdir ${data.processed_path}/${item}
-        --train-ratio ${split.train_ratio} --val-ratio ${split.val_ratio}
-        --test-ratio ${split.test_ratio} --seed ${split.seed}
-      deps:
-      - ${data.processed_path}/${item}/features.feather
-      - scripts/split_data.py
-      params:
-      - split
-      outs:
-      - ${data.processed_path}/${item}/train.feather
-      - ${data.processed_path}/${item}/val.feather
-      - ${data.processed_path}/${item}/test.feather
-
-  train:
-    foreach: ${targets}
-    do:
-      cmd: >-
-        python scripts/train.py --target ${item}
-        --config params/${item}.yaml
-        --train-data ${data.processed_path}/${item}/train.feather
-        --val-data ${data.processed_path}/${item}/val.feather
-        --max-epochs ${train.max_epochs} --patience ${train.patience}
-        --batch-size ${train.batch_size}
-        --outdir results/${item}
-      deps:
-      - ${data.processed_path}/${item}/train.feather
-      - ${data.processed_path}/${item}/val.feather
-      - scripts/train.py
-      - src/<package>/models.py
-      params:
-      - train
-      - params/${item}.yaml:
-      outs:
-      - results/${item}/model
-      metrics:
-      - results/${item}/metrics.json:
-          cache: false
-```
-
-### Per-target model configs
-
-Place dataset-specific hyperparameters in `params/<target>.yaml`:
-
-```yaml
-model:
-  architecture: mlp
-  n_layers: 4
-  hidden_units: [64, 64]
-  activation: relu
-  dropout_rate: 0.1
-
-train:
-  learning_rate: 0.001
-  lr_schedule: cosine_decay
-  optimizer: adam
-```
+- `params.yaml` holds the global values: `targets`, `data`, `split`
+  (with the seed) and `train`. Per-target values live only in
+  `params/<target>.yaml` (`model:` and `train:` keys).
+- Each stage lists its script and its inputs as dependencies. Each
+  stage lists the `params.yaml` keys it reads, so that a change
+  reruns it. The per-target file goes under `params:`, not `deps:`
+  (DVC: `- params/${item}.yaml:`).
+- `train` writes `results/<target>/metrics.json` and `history.csv`.
+- Templates: `reference.md`, "dvc.yaml", "Snakefile" and
+  "params files".
 
 ## Experiment tracking with MLflow
 
-### Logging from a training script
+Pipeline steps write files only: `history.csv` (one row per epoch)
+and `metrics.json` (`min_val_loss`, `min_loss`, `best_epoch`). They
+never import `mlflow`.
 
-`outdir` is `results/<target>`. The logged artifacts are the stage
-`outs` of `dvc.yaml`.
-
-```python
-import mlflow
-import numpy as np
-
-
-def train(
-    target: str, config: dict, n_epochs: int, outdir: str
-) -> dict[str, float]:
-    """Train and return the metrics."""
-    mlflow.set_tag("target", target)
-    mlflow.log_params(config["model"])
-
-    losses, val_losses = [], []
-    for epoch in range(n_epochs):
-        losses.append(train_step(...))
-        val_losses.append(validation_step(...))
-        mlflow.log_metrics(
-            {"loss": losses[-1], "val_loss": val_losses[-1]},
-            step=epoch,
-        )
-
-    best_epoch = int(np.argmin(val_losses))
-    metrics = {
-        "min_val_loss": val_losses[best_epoch],
-        "min_loss": min(losses),
-        "best_epoch": best_epoch,
-    }
-    mlflow.log_metrics(metrics)
-    mlflow.log_artifacts(f"{outdir}/model", artifact_path="model")
-    return metrics
-```
+- `scripts/track.py` runs after the pipeline and logs those files
+  into one run tree that mirrors the result folders: a run for each
+  `results/<target>/`, tagged `target`, with the parameters of
+  `params/<target>.yaml`.
+- It reads the commit and the dirty flag once per call and tags every
+  run with them.
+- It exits non-zero on a dirty tree. `--allow-dirty` overrides that
+  and tags the runs `dirty=1`.
+- The store is SQLite (`sqlite:///mlflow.db`), because MLflow 3.x
+  needs it. Install `mlflow-skinny`, `sqlalchemy` and `alembic`.
+- Template: `reference.md`, "track.py". Pitfalls: "Tracking store".
 
 ## HPO study structure
 
 Document hyperparameter optimisation as a structured log in
-`hpo_study.md`. The autonomous loop uses `auto-hpo-studies`.
-
-### Template
-
-```markdown
-# HPO Study: `<model-type>` on `<dataset>`
-
-## Phase 1: Constant LR sweep
-
-**Objective:** Find optimal learning rate for the base architecture.
-
-| Run | learning_rate | n_layers    | val_loss | Notes |
-|-----|---------------|-------------|----------|-------|
-| 1   | 1e-2          | 4           | 0.452    | diverges after 100 epochs |
-| 2   | 3e-4          | 4           | **0.198** | best so far               |
-
-**Winner:** `learning_rate = 3e-4`
-
-## Phase 2: ...
-```
-
-### Conventions
+`hpo_study.md`: one section per phase, each with a goal, a table of
+runs and the winner (template: `reference.md`, "HPO study template").
+The autonomous loop uses `auto-hpo-studies`.
 
 - Manual studies: one phase per commit with message
   `feat(hpo): <target> phase <N>: <summary>`.
 - The commit body includes the markdown table from `hpo_study.md`.
 - Delete the outputs of discarded runs (`rm -r results/<target>_v2`).
-  Their `dvc.yaml` entry and config file stay (hard rules).
+  Their pipeline entry and config file stay (hard rules).
   Run `PATH=$PWD/.venv/bin:$PATH dvc gc -w` only after the user agrees.
 
 ## Validating research code
@@ -332,6 +188,25 @@ A ground-truth bound is for regressions, not for precision claims.
   failed.
 - Put a precision claim into its own tight metric.
 
+### Seeds and replicates
+
+The spread over seeds is optimisation noise. One data set, however
+many seeds, does not show that a method recovers a known truth. Such a
+claim needs a simulation study with many replicate data sets (ADEMP:
+Morris, White and Crowther 2019). Report the bias with its Monte
+Carlo standard error, the empirical standard error, the RMSE and the
+coverage.
+
+### Replication tables
+
+A script writes each replication table between marker comments
+(`reference.md`, "Replication tables"). Never edit inside the markers.
+
+- A pre-push hook runs the replications and gates the push. Define
+  the hook as `git-conventions` says ("Pre-commit hooks").
+- CI reruns the replications as a check. It uploads nothing (the CML
+  service is gone).
+
 ### Configs and names
 
 - Experiment configs write every option out (see `dev-conventions`,
@@ -347,54 +222,13 @@ by Monte Carlo from the generator, or from other software.
 
 ## Paper-oriented code structure
 
-### Figures
-
 All paper figures live in `figures/` at the repo root. Each figure
 has a script in `scripts/` that follows `python-dev` ("Figures").
 Its `__main__` block saves the figure into `figures/`.
 
-### README.org for paper reproduction
-
-```org
-* <Paper Title>
-
-Summary and BibTeX reference.
-
-** Reproducing results
-
-#+begin_src bash
-  dvc pull
-  dvc repro
-#+end_src
-```
-
-## Script conventions
-
-### CLI interface
-
-Use `argparse`. Scripts never import from other scripts. They have
-no mode switches (`dev-conventions`, "1. Design principles").
-Each variant gets its own config file or `dvc.yaml` entry.
-
-```python
-import argparse
-from pathlib import Path
-
-from <package>.data import prepare_features
-
-
-def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--target", required=True)
-    parser.add_argument("--input", type=Path, required=True)
-    parser.add_argument("--output", type=Path, required=True)
-    args = parser.parse_args()
-    prepare_features(args.input, args.output, target=args.target)
-
-
-if __name__ == "__main__":
-    main()
-```
+`README.org` holds the paper summary, the BibTeX reference and a
+"Reproducing results" section with the commands `dvc pull` and
+`dvc repro` (Snakemake: `snakemake --cores <n>`).
 
 ---
 

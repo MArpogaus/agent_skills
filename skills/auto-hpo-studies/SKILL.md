@@ -51,10 +51,10 @@ commit, as `git-conventions` says.
 ### 1. Define the target (the user gives it once)
 
 - **Target ID**: a label for commits and MLflow tags. Use the DVC
-  `foreach` item of the target (see `ml-project`, "dvc.yaml: foreach
-  over targets").
+  `foreach` item of the target (see `ml-project`, "Pipeline: DVC or
+  Snakemake").
 - **Config file**: `params/<target-id>.yaml` (see `ml-project`,
-  "Per-target model configs").
+  "Pipeline: DVC or Snakemake").
 - **Search space**: a table of parameters of `params/<target-id>.yaml`
   with initial value, range, step and group (learning rate and
   schedule, capacity or regularisation).
@@ -70,7 +70,7 @@ commit, as `git-conventions` says.
 - **Run command**: for example
   `PATH=$PWD/.venv/bin:$PATH dvc repro train@<target-id>`. For a
   pipeline with more than one stage, use the command that runs all
-  stages.
+  stages. Append the tracking script of `ml-project`.
 
 Write this as the header of a `## <target-id>` section of `hpo_study.md` at the repo root. "The log" and "log row" mean that section and its rows. The log
 uses the row format below, not the manual study format of
@@ -96,8 +96,8 @@ else:
     best_epoch = row["metrics.best_epoch"]
 ```
 
-The training script of `ml-project` ("Logging from a training
-script") sets `tags.target`.
+The tracking script of `ml-project` ("Experiment tracking with
+MLflow") sets `tags.target` and logs `metrics.json`.
 
 If `runs` is empty, this is iteration 0. Iteration 0: skip steps 3 to
 5. Launch the unchanged config with `change` = `baseline` and row
@@ -223,6 +223,11 @@ row `<N>` with `git log --grep "<target-id> iter <N>:"`.
 ## Resume after interruption
 
 On load, follow `reference.md`, "Resume", before step 1.
+
+## Optuna studies
+
+For a study that runs on Optuna instead of this loop, read
+`reference.md`, "Optuna studies".
 
 ---
 

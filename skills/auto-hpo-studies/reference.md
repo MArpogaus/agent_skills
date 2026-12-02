@@ -84,3 +84,14 @@ value in `$STATE/iter`.
 7. Any other state: read the state files, the log and
    `git status`, then ask the user (autonomous: record a blocker,
    `dev-conventions`, "2. Asking and acting").
+
+## Optuna studies
+
+- **Identity before the run.** Name the study with a digest of its
+  spec, strategy, seeds, folds, grid and data files. Then a changed
+  input gives a new study and never resumes an old one.
+- **GridSampler counts a failed trial as visited.** Enqueue the grid
+  points that are missing, call `optimize(catch=(Exception,))` and exit
+  non-zero while the grid is incomplete.
+- **Log with `mlflow` directly.** `MLflowCallback` is deprecated and
+  cannot nest runs.
