@@ -101,12 +101,14 @@ status line the driver greps.
 2. Build the baseline the gates compare against, then check the diff
    tool on baseline against itself (it must report a match) and on a
    deliberately changed copy (it must fail).
-3. Run the driver with a stub `pi` on `PATH` (reference.md) through
-   every branch listed in the hard rules. Read the log and state files
+3. Run the driver with a stub `pi` on `PATH` (reference.md), or a fake
+   script for each model it calls, through every branch listed in the
+   hard rules and every fault scenario. Read the log and state files
    after each.
 4. Start the real model once with a trivial prompt from the user's
    side: the model name, the provider and the sandbox's view of the
-   kit directory must all work.
+   kit directory must all work. Smoke runs use the cheapest model; the
+   user picks the production model.
 5. Write `READY` with the start commit and the tested gate time.
 
 ## 4. Roles
