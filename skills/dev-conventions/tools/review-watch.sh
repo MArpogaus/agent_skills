@@ -7,7 +7,7 @@
 REVIEW_SKIP=${REVIEW_SKIP-*.md *.org}
 set -f; skip=(); for p in $REVIEW_SKIP; do skip+=(":!$p"); done; set +f
 REVIEW_LINES=${REVIEW_LINES:-100} REVIEW_COMMITS=${REVIEW_COMMITS:-5} EVERY=${EVERY:-300}
-mkdir -p "${STATE:?set STATE, see SKILL.md section 4.1}"
+mkdir -p "${STATE:?set STATE, see reference.md "Commit monitor"}"
 declare -A skipped
 while true; do
   for r in "$@"; do
