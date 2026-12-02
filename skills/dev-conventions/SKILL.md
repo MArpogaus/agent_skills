@@ -49,11 +49,11 @@ attribution and the report format.
 - **Run it and look at it before you report.** Never report "fixed" on
   reasoning. Screenshot what draws (UI, plots, slides, GIFs) in each
   theme and mode the project supports.
-- **Never touch the user's environment:** no project environment,
-  dependency lock file (`uv.lock`) or package changes. Report a package
-  that the project environment lacks. Safe commands and edits to the
-  dependency list: the stack skill (`python-dev`, "uv and the
-  environment").
+- **Use the user's environment, never change it.** Run in the project
+  environment without syncing it. Ask before any change to the
+  environment, the lock file (`uv.lock`) or the packages; autonomous:
+  a blocker. Report a package that the environment lacks. Commands: the
+  stack skill (`python-dev`, "uv and the environment").
 - **The user's uncommitted edits are sacred.** Before a branch switch
   or a reset, check for them. Also check for unpushed commits:
   `git log --oneline @{u}.. 2>/dev/null || git log --oneline --branches --not --remotes`.
@@ -186,10 +186,12 @@ The simplest solution wins, over taste, habit and "best practice".
   chat. Make no HTML page, artifact or chart unless the user asks for
   one.
 - **Language.** The user writes German, English or both, fast and with
-  typos. Read the intent; do not ask about wording. Chat replies are
-  concise English: the result first, then what the user must do.
-  Files, comments, commit messages and notification posts are English,
-  unless the file around them is German (agenda: `gtd`). German text uses German spelling (ß, 15.000).
+  typos. Read the intent; do not ask about wording. Chat replies and
+  notification posts are concise and in the language of the user's
+  last message: the result first, then what the user must do. Files,
+  comments and commit messages are English, unless the file around
+  them is German (agenda: `gtd`). German text uses German spelling
+  (ß, 15.000).
 - **"Sorry, wrong terminal"** means: ignore that prompt and continue the
   earlier task.
 - **Be honest and plain.** Give a critical opinion directly. Explain
@@ -305,7 +307,10 @@ review `<start>^..HEAD` (`session-finish`, `<start>`).
    in a row** are clean: no breaks, endangers or simplifies finding
    survives verification. Only then is the final round completed.
    During a release (section 1, "Release scope"), a simplifies finding
-   on the after-release list does not count.
+   on the after-release list does not count. For research and analysis
+   code, two clean rounds of the Bugs and Results views end the loop:
+   fix Simplicity and Docs findings when cheap, but they start no new
+   round.
 4. Report what changed, what was rejected and why, and what is open.
 
 There is no round limit. When rounds keep finding things, fix the
@@ -342,10 +347,12 @@ Always:
 
 - **Other agents.** "Another agent works on X": do not touch X. "Just
   file issues": file issues, fix nothing.
-- **Delegate cheaply.** Pick the subagent model per task: a small or
-  mid-size model for mechanical fixes, docs, test runs, log triage and
-  review views; the largest model only for hard debugging and security
-  design. Keep briefs short.
+- **Delegate cheaply.** The lead plans, briefs, verifies and decides.
+  Coding and maintenance go to subagents. Set model and effort on every
+  spawn: a mid-size model (Sonnet) for coding and review views, a small
+  one (Haiku) for simple tasks, test and smoke runs, the largest (Opus)
+  only for complex work or after the mid-size model failed. Keep
+  briefs short.
 - **Parallel agents own their files.** Give each parallel agent its own
   files, scratch folder and build directory, and name in the brief what
   it must not touch. Check the free disk space before builds; agents
@@ -367,7 +374,7 @@ Always:
   example `<user home>/.emacs.d`.
 - **Placeholders.** The workspace placeholders are `<user home>`,
   `<agenda repo>`, `<notes dir>`, `<presentations dir>`, `<test rig>`,
-  `<secrets repo>` and `<skeleton checkout>`. Resolve
+  `<secrets repo>`, `<skeleton checkout>` and `<reflection note>`. Resolve
   each one in this order:
   1. the `AGENTS.md` in the working directory or its nearest parent,
   2. the user-level agent instructions (Claude Code:
