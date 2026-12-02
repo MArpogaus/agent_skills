@@ -2,80 +2,90 @@
 name: knowledge-management
 description: >
   Where the user's knowledge lives, so that each fact has one place:
-  user-level instructions, skills, the reflection note, a repo's
-  AGENTS.md, agent memory, HANDOFF.md, the notes silos, the agenda and
-  repo docs. How a lesson travels from a session into a skill, the
-  skill review, memory pruning and the context budget. Use before you
-  write to memory, a note, a skill, AGENTS.md or a report file. Use in
-  the skill review ("Skill-Review") and when the user says "memory
-  pruning", "where does this go" or "context budget".
+  the principles, the user-level instructions, the overrides, the
+  friction log, skills, a repo's AGENTS.md, agent memory, HANDOFF.md,
+  the notes silos, the agenda and repo docs. The weekly reflection
+  round and the context budget with its warnings. Use before you write
+  to memory, a note, a skill, AGENTS.md or a report file. Use in the
+  reflection round and when the user says "memory pruning", "where
+  does this go" or "context budget".
 license: MIT
 compatibility: claude-code opencode
-metadata: {stack: meta, requires: [dev-conventions, gtd]}
+metadata: {stack: meta, requires: [dev-conventions]}
 ---
 
 # Skill: Knowledge Management
 
+This skill applies principles 5 and 10 of `PRINCIPLES.md`.
+
 ## Hard rules
 
-- One fact, one place. Every other place links to it.
-- Before you write, answer three questions: who reads it, how long it
-  stays true, and may it be public. The table in section 1 gives the
-  place.
-- Agent memory holds no rule about the user and no state of work.
-- The skills repo is public: no private paths, hosts, names or
-  diagnoses (`dev-conventions`, section 6, "Placeholders").
-- A rule names its guard: a hook, linter, test or CI job, or else the
-  review view that checks it. Drop a rule that has neither.
+- Before you write a fact, answer: who reads it, how long it stays
+  true, may it be public. Section 1 gives the one place.
+- A rule change that the user confirmed goes to `<overrides note>`,
+  never straight into a skill during other work.
+- Agent memory holds no rule about the user and no work state.
+- A skill holds no fact of one project.
+- When the budget check warns, tell the user before the first task.
 
 ## 1. Places
 
 | Place | Holds | Never |
 |---|---|---|
-| User-level instructions (Claude Code: `~/.claude/CLAUDE.md`) | how the user wants to work, in every repo; the workspace placeholder values; the session start | procedures, project facts |
-| Skills | procedures and conventions, generic. Rare pitfalls go to the skill's `reference.md` | private data |
-| `<reflection note>` | lessons from sessions until the skill review decides them | decided items |
-| `AGENTS.md` of a repo | its data model, values and hard rules | procedures that a skill holds |
-| Agent memory of a repo | traps and facts of that repo that its code and docs do not show | rules about the user, work state, copies of skill text |
+| `PRINCIPLES.md` (imported by the user-level instructions) | the principles of working together | procedures |
+| User-level instructions (Claude Code: `~/.claude/CLAUDE.md`) | private values, focus rules, the session start | procedures, project facts |
+| `<overrides note>` (loaded in every session) | rule changes that the user confirmed, until the reflection round merges them | observations |
+| `<friction log>` (read in the reflection round only) | friction and its suspected cause | rules |
+| Skills | procedures for a kind of work; rare pitfalls in `reference.md` | facts of one project, private data |
+| `AGENTS.md` of a repo | the repo's data model, values and hard rules | procedures that a skill holds |
+| Agent memory of a repo | traps and facts of the repo that its code and docs do not show | rules about the user, work state, copies of skill text |
 | `HANDOFF.md` (never committed) or an agenda task | the state of unfinished work | finished work |
-| `<notes dir>` | what people read: meeting notes, the dev notes of a project, decisions with others, reports and retros for the user | tasks |
+| `<notes dir>` | what people read: meeting notes, project dev notes, decisions with others, reports and retros for the user | tasks |
 | `<agenda repo>` | tasks with links, and the journal | the content of a note |
 | Repo `docs/` | decisions that the code needs; the README for a person | session retros |
 
-Write a note in `<notes dir>` as the `AGENTS.md` of its silo says, and
-link it from the agenda task.
+A fact of one project (a name, path, version or decision) goes to that
+repo's `AGENTS.md` or memory. Write a note in
+`<notes dir>` as the `AGENTS.md` of its silo says, and link it from
+the agenda task.
 
-## 2. The way of a lesson
+## 2. Reflection round
 
-1. In the session: `session-finish`, step 6, routes each lesson.
-2. In the skill review (an agenda task): each item of
-   `<reflection note>` becomes one of these, then leaves the note:
-   - a rule in a skill (`create-skill`, "Grow by replacing"),
-   - a pitfall in the skill's `reference.md`,
-   - a line in the user-level instructions,
-   - nothing: delete it.
+The weekly review runs it (`gtd`, "5. Weekly review"). Handle at most
+20 items per round; the rest waits for the next round.
 
-   Ask the user as a numbered list with a recommendation per item.
-   The user answers with the exceptions only.
-3. In the same pass, prune each repo's memory: delete what a skill now
-   covers, work state older than two weeks, and duplicates. Merge
-   notes on the same point. Move a misplaced note to its place.
-4. Run the budget check (section 3).
+1. Run the budget check (section 3) and start with its warnings.
+2. Each override: merge it into its skill (`create-skill`, "Grow by
+   replacing"), keep it one more week, or delete it.
+3. The friction log: group the entries by cause. A cause seen twice
+   or more becomes a proposed override or skill change. Delete the
+   entries you processed.
+4. Memory of each repo: delete what a skill now covers, all work
+   state, and duplicates. Merge notes on one point. Move a misplaced
+   note to its place.
 
-## 3. Context budget
+Ask the user as a numbered list with a recommendation per item. The
+user answers with the exceptions only. Commit each skill change on its
+own.
 
-Every session pays for the user-level instructions, their imports,
-the loaded skills and the memory index before its first step. Keep
-them small:
+## 3. Budget and warnings
 
-- user-level instructions: at most 60 lines, imports included;
-- `<reflection note>`: at most 40 items;
+Every session pays for the principles, the user-level instructions,
+the overrides, the loaded skills and the memory index before its first
+step. The limits:
+
+- `PRINCIPLES.md`: at most 600 words;
+- user-level instructions: at most 60 lines, imports not counted;
+- overrides: at most 10, none older than 21 days, at most one per
+  skill section;
+- friction log: at most 30 entries;
 - `SKILL.md`: as `create-skill` says;
 - agent memory: at most 15 notes per repo.
 
-`tools/context-budget.sh [<reflection note>]` (relative to this skill's
-directory) prints each size against its limit and exits non-zero when
-one is over.
+`tools/context-budget.sh [--warn] <overrides note> <friction log>`
+(relative to this skill's directory) prints each size against its
+limit and exits non-zero when one is over. With `--warn` it prints
+only the problems; a session-start hook runs it that way.
 
 ---
 
@@ -85,4 +95,3 @@ This skill assumes the following prerequisite skills are loaded.
 Use the `Skill` tool (opencode: `skill`) to load them before using this one:
 
 - **dev-conventions**: placeholders, report files and `HANDOFF.md`.
-- **gtd**: agenda tasks and notes.
