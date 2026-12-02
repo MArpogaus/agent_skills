@@ -213,3 +213,41 @@ only after `cz check --rev-range "$OLD..HEAD"` passes.
   instead of `git branch`.
 - Last step: switch back to `dev` (or `dev-<owner>`), and run
   `git stash pop` when you stashed.
+
+## Pitfalls
+
+- **First push to an empty remote.** `commitizen-branch` checks the
+  pushed range, which is empty. Run
+  `uvx --from commitizen cz check --rev-range HEAD`, then push with
+  `--no-verify`. Then run `git remote set-head origin main` once: later
+  pushes need `origin/HEAD`.
+- **Branch ref in a workflow.** `pinact` cannot pin `@release/v1`. Set
+  the latest release tag first, then run `pinact` again. This prints
+  nothing when every action is pinned:
+  `grep -rn 'uses:' .github/workflows | grep -v 'uses: \./' | grep -v '@[0-9a-f]\{40\}'`
+- **Hooks that download a binary** set `require_serial: true`. Run
+  each new hook once with a fresh `PRE_COMMIT_HOME`.
+- **Aborted cherry-pick.** Run `git status` before
+  `git cherry-pick --abort`. Use `--quit` for a stale sequencer.
+- **Tag push.** It runs the pre-push gate again. Skip the gate for
+  tags with `--no-verify` and say so in the release notes.
+- **`gh run rerun --failed`** re-runs only failed jobs. A job that
+  reads outputs of passed jobs (for example the `final` job of the
+  SLSA generator) fails again. Re-run the upstream job by id, or the
+  whole run, and say what it costs.
+- **`cz bump`** commits every changed tracked file. Run it in a clean
+  worktree, then check `git show --stat HEAD`. To bump from a release
+  candidate, run `cz bump X.Y.0-rc.1`. `--prerelease rc --increment
+  MINOR` gives `rc.2`.
+
+## Rare cases for agents
+
+- **Repo with only `main`.** Read its AGENTS.md, CLAUDE.md or
+  CONTRIBUTING. Commit on the current branch only when one of them
+  allows it. Otherwise ask (autonomous: use the current branch and
+  report it). Never create `dev` unasked.
+- **Untested work.** When the user asks to save untested work, commit
+  it on `dev` (shared repo: the user's `dev-<owner>`). Use a normal
+  type and put `WIP, untested` in the body. It is the only exception
+  to the rule that each commit passes the tests. It still passes the
+  hooks.

@@ -16,8 +16,9 @@ metadata: {stack: git, requires: []}
 Read [reference.md](reference.md) when you write a pre-commit config
 or a workflow, or set up a repo with more than one owner. Also read it
 before you contribute to a repo of another owner ("Repos you do not
-own") or adopt this flow on an existing repo. Read it before you
-rewrite pushed history.
+own"), adopt this flow on an existing repo, rewrite pushed history,
+push the first time to an empty remote, push a tag, rerun CI jobs,
+abort a cherry-pick or run `cz bump` ("Pitfalls").
 
 ## Hard rules
 
@@ -32,14 +33,15 @@ rewrite pushed history.
   "Shared repos: one dev branch per contributor").
 - **Commit locally, push on request.** Push only when the user says
   so, or when the task says "push when all green".
-- **Before a push**, run `pre-commit run --all-files`. Then run the
-  full local check of the project, not a subset (for example plain
-  `make` or the whole test suite). After the push, read the CI result
-  with `gh run list` and `gh run view`.
+- **Before a push**, run `pre-commit run --all-files`. When the
+  checkout has uncommitted edits, run it in a detached worktree of
+  `HEAD` (`git worktree add --detach "$TMPDIR/pc" HEAD`), because the
+  formatting hooks rewrite those edits. Then run the full local check
+  of the project, not a subset (for example plain `make`). After the push, read the CI result with `gh run list`
+  and `gh run view`.
 - **Stage paths by name.** Do not use `git commit -a`, a blind
-  `git add -A` or `git add -p`. The first two pick up submodule
-  pointers, symlinks and the user's own uncommitted edits. `git add -p`
-  needs interactive input.
+  `git add -A` or `git add -p`. The first two pick up the user's own
+  uncommitted edits. `git add -p` needs interactive input.
 - **Rewrite pushed history only when the user asks** (section "History
   is append-only once pushed").
 - **Never replace a pushed tag.** If one was replaced, cancel the
@@ -54,17 +56,15 @@ rewrite pushed history.
   "Use of LLM Coding Tools". Its text is: "This project was developed with the help of LLM coding assistants. The authors
   reviewed and take responsibility for all content." It names no
   vendor or model.
-- **Repos with only `main`.** If the repo has no `dev` branch, read
-  its AGENTS.md, CLAUDE.md or CONTRIBUTING. Commit on the current
-  branch only when one of them allows it. Otherwise ask (autonomous:
-  use the current branch and report it). Never create `dev` unasked.
-- **Untested work.** When the user asks to save untested work, commit
-  it on `dev` (shared repo: the user's `dev-<owner>`). Use a normal type
-  and put `WIP, untested` in the body. It is the only exception to the rule
-  that each commit passes the tests. It still passes the hooks.
+- **Repos with only `main`, and untested work:** see
+  [reference.md](reference.md), "Rare cases for agents".
 - **SSH to GitHub fails in the sandbox.** Run `gh auth setup-git` once
-  and use an `https://github.com/...` remote URL. Fetch before you
-  trust an `origin/*` ref.
+  and use an `https://github.com/...` remote URL.
+- **Worktrees.** Before the first worktree of a session, run
+  `git fetch` and compare with upstream. Fast-forward, or stop. Use no
+  `git stash` in a repo with worktrees, because all worktrees share
+  the stash. To prove a test red, reverse-apply the fix from a patch
+  file (`git apply -R`).
 - **Other agents can work in the same repo.** Run `git status -sb`
   before each commit. Stop and tell the user when HEAD is detached or
   a rebase or rewrite is in progress.
@@ -112,12 +112,14 @@ approval only when the user asked for a plan first.
    with `git diff` that only the intended lines changed.
 3. **Commit** with a conventional message.
 4. **Verify** that `git status` shows none of your changes unstaged,
-   then start the next commit.
+   then start the next commit. After a refused commit, commit the same
+   staged set again before you stage the next change.
 
 When you find an unrelated fix during the work, commit the current
 change first, then make the fix as its own commit. If the current
-change does not pass the hooks yet, stash it
-(`git stash push -m "<topic>"`), commit the fix, then `git stash pop`.
+change does not pass the hooks yet, save it as a patch
+(`git diff > "$TMPDIR/<topic>.patch"`), reset those files, commit the
+fix, then `git apply` the patch.
 
 ## Commit messages
 
@@ -153,12 +155,14 @@ skill adds its own hooks (for example ruff in `python-dev`).
   `pre-commit install --install-hooks`. The config alone installs
   nothing. Verify that `ls .git/hooks/` shows `pre-commit`, `commit-msg`
   and `pre-push`. Document the command in `CONTRIBUTING.md`.
-- `commitizen-branch` checks the pushed range. The first push to an
-  empty remote has no range and fails. Run
-  `uvx --from commitizen cz check --rev-range HEAD`, then push that
-  first time with `--no-verify`. Then run
-  `git remote set-head origin main` once: later pushes need
-  `origin/HEAD`.
+- **First push to an empty remote:** `commitizen-branch` has no range
+  and fails ([reference.md](reference.md), "Pitfalls").
+- **A generated block in docs** (for example a replication table built
+  from results) gets a pre-commit hook that regenerates it and fails on
+  a diff. Never type such a block by hand.
+- **Guard for "no AI attribution":** a `commit-msg` pygrep hook rejects
+  `Co-Authored-By:`, `Assisted-by:`, `Generated with|by` at a line
+  start and the robot emoji.
 - **Hook revisions.** Run `pre-commit autoupdate` each time you change
   the config. Run `pre-commit migrate-config` when it warns about
   deprecated stage names.
@@ -172,13 +176,10 @@ Every repo runs its hooks in CI with
   after each change to a workflow:
   `PINACT_GITHUB_TOKEN=$(gh auth token) pinact run -u`. `-u` updates
   to the latest release.
-- **A branch ref cannot be pinned.** For an action on a branch (for
-  example `@release/v1`), set its latest release tag first. Then run
-  `pinact` again.
-- **Check that nothing is left:**
-  `grep -rn 'uses:' .github/workflows | grep -v 'uses: \./' | grep -v '@[0-9a-f]\{40\}'`
-  prints nothing. Keep a tag only where a tool requires one (for
-  example the SLSA generator), and say so in a comment.
+- **Check that nothing is left** and handle branch refs
+  ([reference.md](reference.md), "Pitfalls"). Keep a tag only where a
+  tool requires one (for example the SLSA generator), and say so in a
+  comment.
 
 ## Dependabot
 
@@ -192,7 +193,8 @@ stack skill adds its package ecosystem (for example `cargo` in
 - **Tags** use `v<semver>` (for example `v0.1.0`), unless the repo
   documents its own scheme. Ask when unsure.
 - Tags are annotated, with a message that summarises the release. Run
-  `cz bump --annotated-tag-message "<summary>"`.
+  `cz bump --annotated-tag-message "<summary>"` in a clean worktree,
+  because it commits every changed tracked file.
 - **Release:** run `cz bump` on `dev`, then `git merge --no-ff dev`
   into `main`. Push `dev` and `main` before the tag. A request to
   release is the request to push `dev`, `main` and the tag.
