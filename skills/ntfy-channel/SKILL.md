@@ -21,9 +21,9 @@ other agents post into it. It is the notification channel of
 
 - **Resolve the server, the topic and your title before the first
   post** (section 1).
-- **Never post to a guessed address.** A post to the wrong public
-  server goes to strangers and you cannot withdraw it. When in doubt,
-  ask.
+- **Never post to a server that the user-level instructions do not
+  name.** A post to the wrong public server goes to strangers and you
+  cannot withdraw it.
 - **Keep the token in a curl config file only.** Never echo it, never
   put it in an argument, never paste it into a report.
 - **Skip only your own title in the watcher.** If you drop all titles,
@@ -139,8 +139,7 @@ done
 - **If the watcher cannot receive, poll.** After each milestone and
   before you finish, read the topic with
   `curl -sf -K "$HOME/.config/<host>/ntfy-agent.curl" "https://<host>/<topic>/json?since=<duration>&poll=1"`,
-  for example `since=2h`. Run it outside the sandbox (Claude Code:
-  `dangerouslyDisableSandbox`).
+  for example `since=2h`. Run it outside the sandbox too.
 - **Re-arm the monitor silently at each expiry.** Do not post or report
   the expiry, so expiry events do not fill the session. The `since`
   file closes the gap.
