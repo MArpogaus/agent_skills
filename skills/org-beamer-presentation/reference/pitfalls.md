@@ -84,10 +84,19 @@ pages too.
   references" and "Please (re)run BibTeX". Ignore both when the
   citation check prints `0`.
 
-## Plotting scripts
+## Babel blocks
 
-A plotting script stays in a Python `src` block next to its figure (hard
-rule in `SKILL.md`).
+Two block kinds. Never paste output by hand.
+
+- **Example code for the audience** runs in one org-babel `:session`
+  with `:results output replace :exports both`. The slide shows code
+  and output from the same run.
+- **Figure code** (plotting script) stays in a Python `src` block next
+  to its figure (hard rule in `SKILL.md`) and runs silent.
+- Babel output never creates an Org heading. Write the heading by hand.
+- Format a signed number as a string with `%s`.
+
+Rules for figure blocks:
 
 - Header of the block: `:python <project>/.venv/bin/python :results
   silent :exports none :eval never-export`. `<project>/.venv` is the
@@ -112,6 +121,8 @@ rule in `SKILL.md`).
 
 - **Colours.** Foreground `#E8EDEE`, accent `#EB811B`, surface
   `#23373B`. Use line style and marker for further distinctions.
+- **Figures from light decks** vanish on metropolis-dark. Put a white
+  box behind them: `\fboxsep=0pt`, `\fbox` around `\includegraphics`.
 - **Transparent figures.** Set `savefig.transparent`,
   `figure.facecolor`, `axes.facecolor` and `savefig.facecolor` to
   `"none"`. Set `text.color`, `axes.labelcolor`, `axes.edgecolor`,

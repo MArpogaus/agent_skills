@@ -44,7 +44,9 @@ message.
 - The Org file stays editable and readable by hand. Use few macros and
   little code; accept duplication and some manual work. A plotting
   script stays inline, in a src block next to its figure, where
-  possible.
+  possible. Blocks for figures run silent. Example code for the
+  audience runs in a `:session` block, never pasted by hand
+  (`reference/pitfalls.md`, "Babel blocks").
 - Never invent content. Mark schematic numbers as schematic on the
   slide. No code or math for a non-specialist audience. Spell out
   jargon.
