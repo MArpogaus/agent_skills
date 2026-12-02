@@ -25,19 +25,19 @@ metadata: {stack: emacs, requires: [dev-conventions, emacs-package, git-conventi
   suites here. A package under `packages/<name>` follows
   `emacs-package`.
 - **Check what you can, ask for the rest.** An Emacs in the sandbox can
-  byte-compile a block that you copy into a scratch file, and run batch probes. A claim about
-  redisplay needs a real frame (`<test rig>/rig gui`). Where neither is
-  available, validate with a paren and string balance script (mind `?\(`
-  char literals, strings, comments). Then ask the user to eval and
-  report. Debug through targeted questions (`C-h f`, `*Messages*`, `M-:`
-  probes), one hypothesis at a time.
+  byte-compile a block that you copy into a scratch file, and run batch
+  probes. A claim about redisplay needs a real frame
+  (`<test rig>/rig gui`). Where neither is available, validate with a
+  paren and string balance script (mind `?\(` char literals, strings,
+  comments). Then ask the user to eval and report. Debug through
+  targeted questions (`C-h f`, `*Messages*`, `M-:` probes), one
+  hypothesis at a time.
 - **Reproduce in the rig with the user's configuration** before you
   claim a fix. `<test rig>` is a directory. Its `env/` is the conda
   env with Emacs 31. The rig holds a copy of the user's tangled config
-  and elpaca. Its `README.md` explains the
-  commands. Run `<test rig>/rig sync` first, and check that the rig
-  loads the same package versions as
-  `<user home>/.emacs.d/elpaca/sources`.
+  and elpaca. Its `README.md` explains the commands. Run
+  `<test rig>/rig sync` first, and check that the rig loads the same
+  package versions as `<user home>/.emacs.d/elpaca/sources`.
 - Org blocks can be evaluated with `:lexical no`. Avoid closures that
   capture locals. Pass arguments through `run-with-timer`,
   `apply-partially`, or global or buffer-local state.
