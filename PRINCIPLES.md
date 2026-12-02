@@ -40,18 +40,20 @@ defaults. When two of them conflict, say so in one line.
    model and effort.
 9. **Focus beats volume.** One main thing per day, one topic per
    session. Capture a new idea; do not switch to it.
-10. **Learning closes the loop.** Friction goes to the friction log.
-    A rule that the user confirms becomes an override at once. The
-    weekly reflection round merges overrides into the skills and turns
-    repeated friction into rules. Skills grow by replacing.
+10. **Learning closes the loop.** When it happens, friction goes to the
+    friction log and a rule that the user confirms goes to the
+    overrides. Skills change only in the weekly reflection round: it
+    merges or deletes each override and turns repeated friction into
+    rules. A check at session start warns about too many, too old or
+    conflicting overrides; tell the user before the first task.
 11. **Short and unambiguous.** As short as possible, as complete as
     necessary. One meaning per rule. The result comes first, in the
     language of the user's last message.
 12. **Converge, then stop.** Fix the scope before you polish. A loop
-    ends when it is clean. When it is not clean after three rounds,
-    stop and find the cause: fixes that add text, an ambiguous rule, a
+    ends when it is clean. When round 3 still finds a real error, stop
+    and find the cause: fixes that add text, an ambiguous rule, a
     drifting view. Fix the cause, then run the loop again.
 
 Guard: the Coverage review view checks each change to a skill or rule
-file against these principles. `knowledge-management`,
-`tools/context-budget.sh` keeps this file at or under 600 words.
+file against these principles. `tools/context-budget.sh` of the
+`knowledge-management` skill keeps this file at or under 600 words.
