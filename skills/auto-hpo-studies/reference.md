@@ -93,5 +93,5 @@ value in `$STATE/iter`.
 - **GridSampler counts a failed trial as visited.** Enqueue the grid
   points that are missing, call `optimize(catch=(Exception,))` and exit
   non-zero while the grid is incomplete.
-- **Trials write files; the tracking script logs them** (`ml-project`,
-  "Experiment tracking with MLflow"). Do not use `MLflowCallback`.
+- **Log with `mlflow` directly.** `MLflowCallback` is deprecated and
+  cannot nest runs.

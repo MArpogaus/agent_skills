@@ -69,7 +69,7 @@ commit, as `git-conventions` says.
 - **Run command**: for example
   `PATH=$PWD/.venv/bin:$PATH dvc repro train@<target-id>`. For a
   pipeline with more than one stage, use the command that runs all
-  stages. Append the tracking script of `ml-project`.
+  stages.
 
 Write this as the header of a `## <target-id>` section of
 `hpo_study.md` at the repo root. "The log" and "log row" mean that
@@ -96,8 +96,8 @@ else:
     best_epoch = row["metrics.best_epoch"]
 ```
 
-The tracking script of `ml-project` ("Experiment tracking with
-MLflow") sets `tags.target` and logs `metrics.json`.
+The training script of `ml-project` ("Logging from a training
+script") sets `tags.target`.
 
 If `runs` is empty, this is iteration 0. Iteration 0: skip steps 3 to
 5. Launch the unchanged config with `change` = `baseline` and row

@@ -6,7 +6,7 @@ description: >
   paper-oriented code structure, per-target model configs, and
   reproducible figure generation. Use when setting up or changing the
   experiment code of a research project, or in a repo with `dvc.yaml`,
-  `Snakefile`, `params.yaml` or an MLflow store.
+  `Snakefile`, `params.yaml` or an `mlruns/` directory.
 license: MIT
 compatibility: claude-code opencode
 metadata: {stack: ml, requires: [dev-conventions, git-conventions, python-dev]}
@@ -34,8 +34,7 @@ metadata: {stack: ml, requires: [dev-conventions, git-conventions, python-dev]}
 - Generate every replication table from the result files and
   `truth.json`. Never type one.
 
-Read `reference.md` for the templates, the Snakemake details and the
-tracking pitfalls.
+Read `reference.md` for the templates and the Snakemake details.
 
 ## Project structure
 
@@ -47,13 +46,12 @@ tracking pitfalls.
 ├── results/                 # experiment outputs
 ├── figures/                 # Paper figures (committed)
 ├── logs/                    # Training logs (gitignored)
-├── mlflow.db                # MLflow store (gitignored)
+├── mlruns/                  # MLflow runs (gitignored)
 ├── scripts/                 # CLI entry points
 │   ├── prepare_features.py
 │   ├── split_data.py
 │   ├── train.py
 │   ├── evaluate.py
-│   ├── track.py             # logs result files into MLflow
 │   └── hpo.py
 ├── src/<package>/           # at most 5 modules besides __init__.py
 │   ├── data.py              # Data loading / preprocessing
@@ -96,27 +94,47 @@ Both run each stage per target (DVC `foreach ${targets}`, Snakemake
   stage lists the `params.yaml` keys it reads, so that a change
   reruns it. The per-target file goes under `params:`, not `deps:`
   (DVC: `- params/${item}.yaml:`).
-- `train` writes `results/<target>/metrics.json` and `history.csv`.
 - Templates: `reference.md`, "dvc.yaml", "Snakefile" and
   "params files".
 
 ## Experiment tracking with MLflow
 
-Pipeline steps write files only: `history.csv` (one row per epoch)
-and `metrics.json` (`min_val_loss`, `min_loss`, `best_epoch`). They
-never import `mlflow`.
+### Logging from a training script
 
-- `scripts/track.py` runs after the pipeline and logs those files
-  into one run tree that mirrors the result folders: a run for each
-  `results/<target>/`, tagged `target`, with the parameters of
-  `params/<target>.yaml`.
-- It reads the commit and the dirty flag once per call and tags every
-  run with them.
-- It exits non-zero on a dirty tree. `--allow-dirty` overrides that
-  and tags the runs `dirty=1`.
-- The store is SQLite (`sqlite:///mlflow.db`), because MLflow 3.x
-  needs it. Install `mlflow-skinny`, `sqlalchemy` and `alembic`.
-- Template: `reference.md`, "track.py". Pitfalls: "Tracking store".
+`outdir` is `results/<target>`. The logged artifacts are the stage
+`outs` of `dvc.yaml`.
+
+```python
+import mlflow
+import numpy as np
+
+
+def train(
+    target: str, config: dict, n_epochs: int, outdir: str
+) -> dict[str, float]:
+    """Train and return the metrics."""
+    mlflow.set_tag("target", target)
+    mlflow.log_params(config["model"])
+
+    losses, val_losses = [], []
+    for epoch in range(n_epochs):
+        losses.append(train_step(...))
+        val_losses.append(validation_step(...))
+        mlflow.log_metrics(
+            {"loss": losses[-1], "val_loss": val_losses[-1]},
+            step=epoch,
+        )
+
+    best_epoch = int(np.argmin(val_losses))
+    metrics = {
+        "min_val_loss": val_losses[best_epoch],
+        "min_loss": min(losses),
+        "best_epoch": best_epoch,
+    }
+    mlflow.log_metrics(metrics)
+    mlflow.log_artifacts(f"{outdir}/model", artifact_path="model")
+    return metrics
+```
 
 ## HPO study structure
 

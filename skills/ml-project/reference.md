@@ -115,6 +115,8 @@ stages:
 
 ## Snakefile
 
+A sketch, not yet used in a project: check it before you rely on it.
+
 ```python
 configfile: "params.yaml"
 TARGETS = config["targets"]
@@ -149,65 +151,6 @@ rule train:
 - Put a guard (for example the dirty-tree check) in `onstart:` and
   skip it in dry runs (`workflow.dryrun`).
 - Pass a boolean as `--config x=True`.
-
-## track.py
-
-```python
-import argparse
-import json
-import subprocess
-from pathlib import Path
-
-import mlflow
-import pandas as pd
-import yaml
-
-
-def git(*args: str) -> str:
-    return subprocess.run(
-        ["git", *args], capture_output=True, text=True, check=True
-    ).stdout.strip()
-
-
-def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--results", type=Path, default=Path("results"))
-    parser.add_argument("--allow-dirty", action="store_true")
-    args = parser.parse_args()
-
-    commit = git("rev-parse", "HEAD")
-    dirty = bool(git("status", "--porcelain"))
-    if dirty and not args.allow_dirty:
-        raise SystemExit("dirty tree: commit or pass --allow-dirty")
-
-    mlflow.set_tracking_uri("sqlite:///mlflow.db")
-    for folder in sorted(p for p in args.results.iterdir() if p.is_dir()):
-        config = yaml.safe_load(Path(f"params/{folder.name}.yaml").read_text())
-        with mlflow.start_run(run_name=folder.name):
-            mlflow.set_tags(
-                {"target": folder.name, "commit": commit, "dirty": int(dirty)}
-            )
-            mlflow.log_params(config["model"])
-            mlflow.log_metrics(json.loads((folder / "metrics.json").read_text()))
-            history = pd.read_csv(folder / "history.csv")
-            for step, row in history.iterrows():
-                mlflow.log_metrics(row.to_dict(), step=int(step))
-            mlflow.log_artifacts(str(folder / "model"), artifact_path="model")
-
-
-if __name__ == "__main__":
-    main()
-```
-
-Run it after each pipeline call. For nested result folders, call
-`start_run(nested=True)` for each level so the run tree mirrors the
-folders.
-
-## Tracking store
-
-- Delete the marker files of logged runs together with the tracking
-  store. Else a rerun sees the marker, skips the logging and fails
-  against the empty store.
 
 ## HPO study template
 
