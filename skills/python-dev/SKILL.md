@@ -25,9 +25,9 @@ fails ("Pitfalls").
 
 ## Hard rules
 
-- Run in the project `.venv` with `uv run --no-sync` (or `--frozen`).
-  Ask before `uv sync`, `uv add`, `uv remove`, `uv lock` or any other
-  change to `.venv` (section "uv and the environment").
+- Run project code only in the one shared `.venv`, with
+  `uv run --no-sync`. The lead changes `.venv` only after the user
+  agreed; subagents never change it (section "uv and the environment").
 - Never write a literal version into `pyproject.toml` or
   `__init__.py` (section "One version source").
 - Usage examples live only in notebooks. Docstrings are API reference
@@ -161,9 +161,10 @@ plus ruff (`--fix`) and ruff-format. The additions are in
 
 ## uv and the environment
 
-The environment and the lock file belong to the user. A plain
-`uv run` re-syncs `.venv` and can replace the interpreter under a
-running kernel.
+A plain `uv run` re-syncs `.venv` and can replace the interpreter
+under a running kernel. `uv sync`, `uv add`, `uv remove` and `uv lock`
+change `.venv` or the lock file: the lead runs them only after the
+user agreed.
 
 - Run code and tests with `uv run --no-sync` or `.venv/bin/python`.
   Without `.venv`, use the system `python3`.
@@ -174,9 +175,9 @@ running kernel.
   per worktree.
 - A tool that starts `python` itself (`dvc repro`, `make`) runs with
   the project venv first on `PATH`: `PATH=$PWD/.venv/bin:$PATH dvc repro ...`.
-- To add a dependency, edit `pyproject.toml` and name the exact
-  `uv add --group <group> <package>` command and the CI group. The
-  user locks and syncs. Until then, run nothing on that branch.
+- To add a dependency, name the exact `uv add --group <group>
+  <package>` command and the CI group, and run it after the user
+  agreed.
 - `uv.lock` is committed. `.envrc` holds `export VIRTUAL_ENV=.venv`
   and `layout python`.
 
@@ -212,7 +213,7 @@ A notebook with a Colab badge is the one exception. Track its
   and `pd.testing.assert_frame_equal`.
 - Mark each test that trains or fits a model `@pytest.mark.slow`.
 - Set `OMP_NUM_THREADS` in the pytest configuration (`env`), never on
-  the command line. Under xdist, this took 99 s instead of 645 s.
+  the command line.
 
 ## CI
 
