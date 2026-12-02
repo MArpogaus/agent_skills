@@ -20,7 +20,8 @@ enforce quotes, line length, import order, formatting and whitespace.
 Do not hand-check these rules. Run the hooks.
 
 Read [reference.md](reference.md) when you write the pre-commit, test
-or docs configuration.
+or docs configuration, or when a run, a `.venv` or a Word export
+fails ("Pitfalls").
 
 ## Hard rules
 
@@ -32,8 +33,10 @@ or docs configuration.
 - Usage examples live only in notebooks. Docstrings are API reference
   only. The README shows no code beyond the install command
   `uv add <package>` (`ml-project` adds the reproduction commands).
-- Do not run a notebook unless the user asks. Edit its `.py` file
-  only, and say that the edit did not run.
+- Run a notebook in two cases only. A change to numerics runs every
+  notebook that asserts on those numbers, headless. A request for a
+  report (for example HTML) is a request to run it. Otherwise edit the
+  `.py` file only and say that the edit did not run.
 - Use setuptools. Do not use hatchling.
 - Do not accept a keyword argument that the function does not use.
   Do not add `**kwargs` "for later".
@@ -65,8 +68,7 @@ When the skeleton and this skill disagree, this skill is correct.
    Commit on `dev`.
 
 Make each skeleton change (hard rules) a separate commit in
-`<skeleton checkout>`, with a message such as
-`chore: bump pre-commit ruff rev`.
+`<skeleton checkout>`.
 
 Layout:
 
@@ -99,7 +101,7 @@ readme = "README.md"
 dependencies = []  # keep minimal
 
 [project.optional-dependencies]
-test = ["pytest", "pytest-xdist"]
+test = ["pytest", "pytest-xdist", "pytest-env"]
 docs = ["mkdocs-material", "mkdocstrings[python]", "mike", "mkdocs-bibtex"]
 develop = ["<hyphenated-name>[test]", "commitizen", "pre-commit", "ruff"]
 
@@ -118,6 +120,7 @@ convention = "numpy"
 [tool.pytest.ini_options]
 addopts = ["-v", "--tb=short", "-n", "auto", "--dist=loadfile"]
 testpaths = ["test"]
+env = ["OMP_NUM_THREADS=1"]
 markers = ["slow: trains or fits; CI runs it nightly only"]
 
 [tool.commitizen]
@@ -130,8 +133,7 @@ major_version_zero = true
 update_changelog_on_bump = true
 ```
 
-Always set `convention = "numpy"`. Without it, ruff reports rules
-that NumPy style does not use.
+Always set `convention = "numpy"`.
 
 ### One version source
 
@@ -160,19 +162,23 @@ plus ruff (`--fix`) and ruff-format. The additions are in
 ## uv and the environment
 
 The environment and the lock file belong to the user. A plain
-`uv run` and `uv sync` re-sync `.venv` and can replace the interpreter
-under a running kernel.
+`uv run` re-syncs `.venv` and can replace the interpreter under a
+running kernel.
 
 - Run code and tests with `uv run --no-sync` or `.venv/bin/python`.
   Without `.venv`, use the system `python3`.
 - In a git worktree, the editable install in `.venv` points to the
   main checkout. Run `PYTHONPATH=src <repo>/.venv/bin/python` there.
+  Print the code you import first, for example
+  `python -c 'import <pkg>; print(<pkg>.__file__)'`. Create no venv
+  per worktree.
 - A tool that starts `python` itself (`dvc repro`, `make`) runs with
   the project venv first on `PATH`: `PATH=$PWD/.venv/bin:$PATH dvc repro ...`.
-- Where the edit is part of the task, you may edit the dependency
-  list in `pyproject.toml`. `uv lock` and `uv sync` are the user's.
+- To add a dependency, edit `pyproject.toml` and name the exact
+  `uv add --group <group> <package>` command and the CI group. The
+  user locks and syncs. Until then, run nothing on that branch.
 - `uv.lock` is committed. `.envrc` holds `export VIRTUAL_ENV=.venv`
-  and `layout python`, so direnv activates the uv `.venv`.
+  and `layout python`.
 
 ## Docstrings
 
@@ -205,6 +211,8 @@ A notebook with a Colab badge is the one exception. Track its
 - Use `pytest.raises(..., match=...)`, `np.testing.assert_allclose`
   and `pd.testing.assert_frame_equal`.
 - Mark each test that trains or fits a model `@pytest.mark.slow`.
+- Set `OMP_NUM_THREADS` in the pytest configuration (`env`), never on
+  the command line. Under xdist, this took 99 s instead of 645 s.
 
 ## CI
 
@@ -234,12 +242,14 @@ branch to `gh-pages`.
   `::: <package>.<module>`.
 - Set GitHub Pages to branch `gh-pages`, path `/ (root)`. A `/docs`
   path fails the build.
+- Guard the prose with Vale as a pre-commit hook (PyPI `vale`) over
+  docstrings and notebook cells, and with `pymarkdownlnt` at line
+  length 80.
 - Keep one `.bib` file, `docs/references.bib`, rendered by
   `mkdocs-bibtex`. Save `apa.csl` from citation-style-language/styles
   as `docs/apa.csl` and set it as `csl_file`.
   Cite in a docstring only when the function implements that
-  reference. Put no citations in configs. Background and references
-  go to the guide pages in `docs/`.
+  reference. Put no citations in configs.
 
 ## README.org
 

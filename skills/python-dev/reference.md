@@ -131,3 +131,24 @@ extra:
   version:
     provider: mike
 ```
+
+## Pitfalls
+
+- **Run scripts name their interpreter.** After a dependency bump,
+  check the `PATH` of every run script for an old venv. Print the
+  package version before a long run.
+- **`.venv` points to an interpreter outside the sandbox.** Run the
+  checks with `uvx --with <dependencies>` and say so.
+- **Word output without dependencies.** Edit `word/document.xml` as
+  text (paragraph spans by tag depth), so namespace declarations and
+  `mc:Ignorable` stay intact. Tracked changes are `w:ins` and `w:del`
+  runs. Leave paragraphs with fields, footnotes or links alone and
+  comment instead. Word needs a complete package (styles, settings,
+  fonts) and the schema order in `pPr` and `rPr`. LibreOffice is
+  lenient, so check with lxml and python-docx.
+- **pandoc `--reference-doc` from a German Word file.** Styles match by
+  name. The template lacks "Body Text", "First Paragraph", "Compact"
+  and "Source Code". Copy them from the pandoc default reference and
+  rebase them on the template style "Standard". Else lists lose their
+  bullets and code blocks do not wrap. Escape gender stars
+  (`Partner\*in`) before the conversion.
