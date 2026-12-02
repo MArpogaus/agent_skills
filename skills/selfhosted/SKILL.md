@@ -87,9 +87,10 @@ with a screenshot.
 - A scheduled reboot waits for inhibitor locks. A long one-off job runs
   under `systemd-inhibit`.
 - Ansible escalates with `become` and the stock
-  `community.general.run0` plugin everywhere. Playbooks and scripts call
-  no `run0`, `systemd-run` or `machinectl` directly. No custom become
-  plugin and no pipelining.
+  `community.general.run0` plugin everywhere. Playbooks call no `run0`,
+  `systemd-run` or `machinectl`. Shell scripts use only
+  `run0 --pty -- bash -c '<cmd>' </dev/null`. No custom become plugin
+  and no pipelining.
 - Each `run0` call opens a logind session. Count the sessions with
   `loginctl --no-legend list-sessions | wc -l`. Too many sessions wedge
   polkit, and only a reboot clears them. Never leave a `run0` call in
