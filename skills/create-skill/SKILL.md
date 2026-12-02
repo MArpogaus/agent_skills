@@ -26,9 +26,10 @@ Commit the change with the type `docs(<skill>):`.
   when", "Use in" or "Use before". It names the files, commands or user
   words that load the skill.
 - `SKILL.md` has at most 1,500 words (`wc -w`); `dev-conventions` is
-  exempt. Rare detail (pitfall lists, long config files, arithmetic)
-  goes into one `reference.md` beside it, or a `reference/` folder when
-  there are several files. One line in `SKILL.md` says when to read it.
+  exempt. A rule that applies often stays in `SKILL.md`. Rare detail
+  (rare pitfalls, long config files, arithmetic) goes into one
+  `reference.md` beside it, or a `reference/` folder when there are
+  several files. One line in `SKILL.md` says when to read it.
 - Every `SKILL.md` over 600 words has `## Hard rules` as its first H2.
   It holds 5 to 10 short imperative bullets: the rules that the agent
   breaks most. The sections below do not restate them.
@@ -151,6 +152,8 @@ Reviewers") does:
 2. Read the memory notes that touch the skill's domain.
 3. Check that the skill holds each rule that the user stated. Add the
    rules that are missing. Remove the rules that the user withdrew.
+4. Check that each new rule names its guard, as `dev-conventions`,
+   "1. Design principles", "Every rule has a guard" requires.
 
 ### 9. Verification
 
