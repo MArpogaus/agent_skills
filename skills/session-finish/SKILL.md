@@ -90,13 +90,10 @@ lesson goes to one place:
   but you broke is friction too.
 - A rule change that the user confirmed in this session: one line in
   `<overrides note>`, in its format, naming the skill section it
-  patches. When another override patches the same section, tell the
-  user.
-- A trap or fact about this repo that neither its code nor its docs
-  show: project memory. Replace an outdated note; do not append a
-  correction.
-- The state of unfinished work: the agenda or a `HANDOFF.md`
-  (`dev-conventions`, section 2), never memory.
+  patches. When another override patches the same section, merge both
+  rules into that line and tell the user.
+- A repo trap or fact, and unfinished work: the place that
+  `knowledge-management`, section 1, names.
 
 ## 7. Report
 
