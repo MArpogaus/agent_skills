@@ -64,6 +64,7 @@ All skills are licensed under MIT: see =LICENSE=.
 | ntfy-channel            | Agent and user chat over an ntfy topic: resolve server, topic and title, post with a hidden token, watch without echo |
 | tax-return-de           | German tax return documents: receipts from mail, checklist, LaTeX overview per year, DATEV                            |
 | knowledge-management    | One place per fact: instructions, skills, reflection note, memory, notes, agenda; skill review and context budget    |
+| data-analysis           | Exploratory analysis of a client data export: anonymized copy, keys, notebooks, slides, model ladder, CV folds, scores |
 
 ** Use of LLM Coding Tools
 
