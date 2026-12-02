@@ -39,7 +39,7 @@ repo's `main`.
   skip the edit and list the item under "Open" in the final report.
 - Archiving (section 5) is a move and needs no question.
 - The agenda session plans, records and does small admin. It starts
-  no other session (section 2, "Sessions").
+  no other session (user-level instructions, "Focus").
 - Never send mail. Mail drafts follow section 6.
 - The agenda links to a note. It never copies the content of the note.
 - Write entries in the language of the entries around them.
@@ -97,16 +97,9 @@ when the agenda session starts.
    for.
 5. Work the inbox first, unless something more urgent is due. Then go
    through the review one project at a time, each with a first action.
-6. Propose the main thing of the day, at most two small ones, and the
-   admin block. Everything else is "not today". When the user agrees,
-   the main thing goes first in every later "what's next".
-
-### Sessions
-
-By day the user works in two sessions: this agenda session and one
-main session for the main thing, which the user starts. The agenda
-session keeps the small things: captures, triage, mail drafts, short
-questions. Other work becomes a task for another day or a night run.
+6. Propose the main thing, the small things and the admin block
+   (user-level instructions, "Focus"). When the user agrees, the main
+   thing goes first in every later "what's next".
 
 ## 3. Inbox triage
 
