@@ -4,15 +4,15 @@ description: >
   The user's GTD routine in the Org agenda at `<agenda repo>`: capture
   ("gtd: ..." and "<project>: ..."), the day review ("Tagesreview"),
   inbox triage one project at a time, the retro with its journal entry,
-  the weekly review, focus on one main thing, dispatching work to its
-  own session, mail drafts and meeting notes, and how an agent in
-  another repo records a blocker or follow-up there. Use when the
+  the weekly review with the reflection round, the main thing of the
+  day, mail drafts and meeting notes, and how an agent in another repo
+  records a blocker or follow-up there. Use when the
   session runs in the agenda workspace or must leave a task for the
   user. Use when the user says "gtd",
   "Tagesreview", "Retro", "Wochenreview" or "inbox".
 license: MIT
 compatibility: claude-code opencode
-metadata: {stack: org, requires: [dev-conventions, git-conventions]}
+metadata: {stack: org, requires: [dev-conventions, git-conventions, knowledge-management]}
 ---
 
 # Skill: GTD Agenda
@@ -22,8 +22,8 @@ The agenda is a git repository of Org files at `<agenda repo>`. Its
 keywords, the sort order, the day frame and the Org bookkeeping. This
 skill holds the procedures.
 
-Notes live in the Denote silos under `<notes dir>`: the notes silos the
-`AGENTS.md` names. This skill gives permission to commit on the agenda
+Notes live in the Denote silos under `<notes dir>` (the silos its
+`AGENTS.md` names). This skill gives permission to commit on the agenda
 repo's `main`.
 
 ## Hard rules
@@ -38,8 +38,8 @@ repo's `main`.
   done" from the user is the consent. Do not ask again. Autonomous:
   skip the edit and list the item under "Open" in the final report.
 - Archiving (section 5) is a move and needs no question.
-- The agenda session plans and records. It does not do the work
-  (section 2, "Dispatch").
+- The agenda session plans, records and does small admin. It starts
+  no other session (section 2, "Sessions").
 - Never send mail. Mail drafts follow section 6.
 - The agenda links to a note. It never copies the content of the note.
 - Write entries in the language of the entries around them.
@@ -57,20 +57,24 @@ repo's `main`.
 
 ### Capture from another repo
 
-An agent in another workspace records a blocker or a follow-up for
-the user like this:
+An agent in another workspace writes only to `inbox.org`, and only
+by appending. It never edits `gtd.org`.
 
 1. Check the agenda state as the hard rules say.
-2. A blocker: add `* TODO <project>: <one-line summary>` to `inbox.org`
-   with the `/Entered on/` line. Below it, one or two lines: what
-   blocks, and a link to the issue or the commit.
-3. A follow-up: add a `TODO` under the project's `Tasks` in `gtd.org`,
-   sorted as `AGENTS.md` says, with the `/Entered on/` line and a link.
-   The retro sums the new follow-ups up.
-4. Commit in the agenda repo with `git -C <agenda repo>`.
+2. Append one item for each blocker or follow-up:
 
-Autonomous: when `<agenda repo>` is missing or read-only, or the file
-has changes you did not make, do not edit it. List the item under
+   ```org
+   * TODO <project>: <one-line summary>   :blocker:
+   /Entered on/ [YYYY-MM-DD Day HH:MM]
+   What and why in one or two lines. Link to the issue or commit.
+   ```
+
+   `<project>` is the name of the project's `PROJ` heading in
+   `gtd.org`. The tag is `:blocker:` or `:followup:`.
+3. Commit in the agenda repo with `git -C <agenda repo>`.
+
+Autonomous: when `<agenda repo>` is missing or read-only, or
+`inbox.org` has changes you did not make, do not edit it. List the item under
 "Open" in the final report, and in the GitHub issue when
 `dev-conventions` section 2 allows one.
 
@@ -91,30 +95,18 @@ when the agenda session starts.
    decision today), then one bullet per project or topic with what is
    due, scheduled or asked for by mail. No detail the user did not ask
    for.
-5. Propose the main thing of the day, at most two small ones, and the
-   first action. Everything else is "not today". When the user
-   agrees, the main thing goes first in every later "what's next".
+5. Work the inbox first, unless something more urgent is due. Then go
+   through the review one project at a time, each with a first action.
+6. Propose the main thing of the day, at most two small ones, and the
+   admin block. Everything else is "not today". When the user agrees,
+   the main thing goes first in every later "what's next".
 
-### Dispatch
+### Sessions
 
-Work that takes more than about 15 minutes, or happens in another repo
-or folder, runs in a session of its own. Write a brief of a few lines
-(goal, repo, done when) for the user to start it, and record the task
-in the agenda. Questions, captures, triage and mail drafts stay in the
-agenda session.
-
-### Focus
-
-The user-level instructions hold the focus rules for every agent. The
-agenda session also:
-
-- plans one admin block after the day review for mail, payments and
-  calls;
-- posts check-ins at the times the user set, on the notification
-  channel the user named (`ntfy-channel`): "Still on <main thing>?",
-  no reply needed;
-- in the weekly review, picks with the user at most one side project
-  for the week, with a fixed time window. The others rest.
+By day the user works in two sessions: this agenda session and one
+main session for the main thing, which the user starts. The agenda
+session keeps the small things: captures, triage, mail drafts, short
+questions. Other work becomes a task for another day or a night run.
 
 ## 3. Inbox triage
 
@@ -154,16 +146,18 @@ apply it, commit, then go to the next project.
 3. List deadlines in the next 14 days.
 4. Move `DONE` and `KILL` entries to the archive file beside their
    file, whole subtrees only.
-5. Pick the side project of the week (section 2, "Focus"). Commit.
+5. Pick with the user at most one side project for the week, with a
+   fixed time window. The others rest. Commit.
+6. Run the reflection round (`knowledge-management`, section 2).
 
 ## 6. Mail, meetings and dates
 
 - Mail drafts go into a code block: one sentence per line, no hard
   wraps, the form of address (du or Sie) that the user uses with the
-  recipient. Never send. Say when no connector can place a draft in
-  the drafts folder.
+  recipient. Say when no connector can place a draft in the drafts
+  folder.
 - Meeting notes go into the project's Denote note: questions,
-  decisions and dates. Follow-ups go to the project's tasks.
+  decisions and dates. Their tasks go to the project's tasks.
 - Resolve "tomorrow", "next week" and weekdays to absolute dates in
   every entry and note.
 
@@ -176,4 +170,5 @@ Use the `Skill` tool (opencode: `skill`) to load them before using this one:
 
 - **dev-conventions**: asking and acting, blockers, autonomous
   sessions.
+- **knowledge-management**: the reflection round.
 - **git-conventions**: commit messages and the attribution rule.
