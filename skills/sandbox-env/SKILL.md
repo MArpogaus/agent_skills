@@ -103,13 +103,28 @@ Use the first row that fits.
   command once with the sandbox disabled (Claude Code:
   `dangerouslyDisableSandbox`). When it fails again, report it.
 
-## 4. Record the install
+## 4. Git hooks
+
+A `pre-commit` hook can fail in the sandbox with `ModuleNotFoundError:
+pre_commit`, because its interpreter path lies in `<user home>`. In
+every repo, put a shim first on `PATH` (`~/.local/bin/pre-commit`,
+mode 755) instead of editing the hook:
+
+```
+#!/bin/sh
+exec uvx pre-commit "$@"
+```
+
+## 5. Record the install
 
 After each install, write one entry to the project's agent memory
 (Claude Code: `~/.claude/projects/<project-dir>/memory/`). Write the tool,
 the installer, the exact command, the env name or path, and the run
 command, for example `micromamba run -n <project> cargo`. The next
 session reads this entry and reuses the env.
+
+For R and CRAN, Stan and headless Chromium, read
+[reference.md](reference.md).
 
 ---
 
