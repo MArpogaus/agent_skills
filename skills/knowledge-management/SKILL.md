@@ -22,11 +22,8 @@ This skill applies principles 5 and 10 of `PRINCIPLES.md`.
 
 - Before you write a fact, answer: who reads it, how long it stays
   true, may it be public. Section 1 gives the one place.
-- A rule change that the user confirmed goes to `<overrides note>`,
-  never straight into a skill during other work.
-- Agent memory holds no rule about the user and no work state.
-- A skill holds no fact of one project.
-- When the budget check warns, tell the user before the first task.
+- When the session-start hook prints a warning, tell the user before
+  the first task.
 
 ## 1. Places
 
@@ -51,12 +48,13 @@ the agenda task.
 
 ## 2. Reflection round
 
-The weekly review runs it (`gtd`, "5. Weekly review"). Handle at most
-20 items per round; the rest waits for the next round.
+The weekly review runs it (`gtd`, "5. Weekly review"). Ask at most 20
+decisions per round; the rest waits for the next round.
 
 1. Run the budget check (section 3) and start with its warnings.
 2. Each override: merge it into its skill (`create-skill`, "Grow by
-   replacing"), keep it one more week, or delete it.
+   replacing"), delete it, or keep it one more week when it is under
+   14 days old.
 3. The friction log: group the entries by cause. A cause seen twice
    or more becomes a proposed override or skill change. Delete the
    entries you processed.
