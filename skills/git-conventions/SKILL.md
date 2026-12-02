@@ -178,8 +178,8 @@ Every repo runs its hooks in CI with
   to the latest release.
 - **Check that nothing is left** and handle branch refs
   ([reference.md](reference.md), "Pitfalls"). Keep a tag only where a
-  tool requires one (for example the SLSA generator), and say so in a
-  comment.
+  tool requires one (for example the SLSA generator), and say so in the
+  commit message.
 
 ## Dependabot
 

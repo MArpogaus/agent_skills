@@ -153,9 +153,8 @@ The procedure below replaces `main` with a `chore: init` commit plus
 one squashed snapshot. Do it before any cleanup commits, so that the
 snapshot is the unchanged prior state.
 
-Stash uncommitted edits with a message
-(`git stash push -m "rewrite main"`). Check out `main`
-(`git switch main`). When `dev` exists
+Run it in a clean worktree of `main`; leave the uncommitted edits of the
+checkout untouched. When `dev` exists
 (`git rev-parse -q --verify dev`), run `git merge --no-ff dev`, and
 continue only when `git rev-list --count main..dev` prints 0. After
 that, the procedure changes neither the working tree nor the index. It
@@ -211,8 +210,6 @@ only after `cz check --rev-range "$OLD..HEAD"` passes.
 - In a repo with one owner, use `dev` in place of `dev-<owner>`. When
   `dev` exists, run `git update-ref refs/heads/dev "$M"` in step 3
   instead of `git branch`.
-- Last step: switch back to `dev` (or `dev-<owner>`), and run
-  `git stash pop` when you stashed.
 
 ## Pitfalls
 
