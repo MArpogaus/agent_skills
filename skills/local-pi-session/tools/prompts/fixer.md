@@ -11,11 +11,11 @@ Conventional commit message, never push, never rewrite history.
 Ignore the build directory and the prototype directories: <dirs>.
 
 Then set the finding's status line (exactly one of):
-- "status: fixed in <sha>" — fixed and the checks pass.
-- "status: harness: <file>" — the defect is in the test harness, not
+- "status: fixed in <sha>": fixed and the checks pass.
+- "status: harness: <file>": the defect is in the test harness, not
   the product: change nothing, write your analysis as extra lines in
   the finding block.
-- "status: deferred: <plan or milestone>" — real but not small: write
+- "status: deferred: <plan or milestone>": real but not small: write
   your analysis into the finding block.
 Never leave the line "status: open".
 ```

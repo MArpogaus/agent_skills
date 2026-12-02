@@ -171,7 +171,8 @@ with a screenshot.
 - Keep the WAF rules strict. Raise a limit for one path
   instead of adding an exception or disabling a rule.
 - Secrets live in Ansible Vault. Machine secrets are 48 alphanumeric
-  characters: `openssl rand -base64 48 | tr -d '/+=' | cut -c1-48`.
+  characters. Generate them straight into Vault, never into the output:
+  `openssl rand -base64 48 | tr -d '/+=\n' | cut -c1-48 | ansible-vault encrypt_string --stdin-name <var>`.
 - Give each container the minimum capabilities. Make each remaining gap
   visible in the docs or the functional test.
 - Rotate secrets by hand. Write no rotation automation.

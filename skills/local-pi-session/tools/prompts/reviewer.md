@@ -10,7 +10,7 @@ Ignore the build directory and the prototype directories: <dirs>.
 Previous round's report: <prev-report-file or "round 1">. Items already
 marked "status: fixed in <sha>" there stay fixed: verify at most, never
 re-report them as new.
-Write the FULL report to <report-file> — the only file you may write.
+Write the FULL report to <report-file>, the only file you may write.
 Do not edit sources, do not commit, run nothing destructive.
 For each defect one block:
   ## <title>
@@ -19,5 +19,3 @@ End the report with exactly one machine line, the last line:
 open: <n>
 ```
 
-Judge with `tools/subagent.sh` (exit 0 only when the audited session
-says `open: 0`) — never by grepping the word CLEAN.

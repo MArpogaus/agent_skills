@@ -31,7 +31,9 @@ find nothing that matters, answer "clean".
 - The brief contains no findings of yours, no session history and no
   memory of yours.
 - It carries `PRINCIPLES.md`, this skill's hard rules and the hard
-  rules of each stack skill loaded for the range.
+  rules of each stack skill loaded for the range. For the Coverage
+  view it also carries `<overrides note>` and, quoted, the user's
+  messages that the range implements.
 - From round 2 on, it carries the decided-list file (`SKILL.md`,
   section 4.2, step 3).
 - Write each file that the brief names before you spawn the agent.

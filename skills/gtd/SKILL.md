@@ -74,7 +74,8 @@ by appending. It never edits `gtd.org`.
 3. Commit in the agenda repo with `git -C <agenda repo>`.
 
 Autonomous: when `<agenda repo>` is missing or read-only, or
-`inbox.org` has changes you did not make, do not edit it. List the item under
+`inbox.org` has changes you did not make that delete or change lines,
+do not edit it. List the item under
 "Open" in the final report, and in the GitHub issue when
 `dev-conventions` section 2 allows one.
 
@@ -90,7 +91,8 @@ when the agenda session starts.
 2. Read the last journal entry, especially its field for tomorrow.
 3. Read the calendar for today and the next 14 days. Read the mail
    since the date of the last journal entry. Use the connector, read
-   only.
+   only. Read `gtd.org`: what is scheduled or due today and in the next
+   14 days, and the `NEXT` and `WAIT` items.
 4. Report short: the inbox first (count and the items that need a
    decision today), then one bullet per project or topic with what is
    due, scheduled or asked for by mail. No detail the user did not ask

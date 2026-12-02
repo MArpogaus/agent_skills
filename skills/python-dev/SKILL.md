@@ -173,8 +173,10 @@ change `.venv` or the lock file.
   per worktree.
 - A tool that starts `python` itself (`dvc repro`, `make`) runs with
   the project venv first on `PATH`: `PATH=$PWD/.venv/bin:$PATH dvc repro ...`.
-- To add a dependency, name the exact `uv add --group <group>
-  <package>` command and the CI group.
+- To add a dependency, name the exact `uv add` command for the section
+  the project uses (`--optional <extra>` or `--group <group>`) and the
+  CI extra or group. The lead runs it after the user agreed. Until
+  then, run no code that needs the new package.
 - `uv.lock` is committed. `.envrc` holds `export VIRTUAL_ENV=.venv`
   and `layout python`.
 

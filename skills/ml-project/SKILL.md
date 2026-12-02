@@ -71,10 +71,8 @@ Read `reference.md` for the templates and the Snakemake details.
 ```
 
 Scripts are thin CLI wrappers that call package functions. Use
-`argparse`. Scripts never import from other scripts and have no mode
-switches (`dev-conventions`, "1. Design principles"). Each variant
-gets its own config file or pipeline entry (template: `reference.md`,
-"CLI script template").
+`argparse`. Scripts never import from other scripts (template:
+`reference.md`, "CLI script template").
 
 Register custom distributions or layers into third-party libraries in
 `src/<package>/__init__.py`, so that the patch runs once at import,
@@ -227,8 +225,6 @@ A script writes each replication table between marker comments
 
 ### Configs and names
 
-- Experiment configs write every option out (see `dev-conventions`,
-  "1. Design principles").
 - Names follow the notation of the paper.
 
 ### test/README.md

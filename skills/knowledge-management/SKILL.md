@@ -53,8 +53,7 @@ decisions per round; the rest waits for the next round.
 
 1. Run the budget check (section 3) and start with its warnings.
 2. Each override: merge it into its skill (`create-skill`, "Grow by
-   replacing"), delete it, or keep it one more week when it is under
-   14 days old.
+   replacing") or delete it.
 3. The friction log: group the entries by cause. A cause seen twice
    or more becomes a proposed override or skill change. Delete the
    entries you processed.
@@ -63,8 +62,8 @@ decisions per round; the rest waits for the next round.
    note to its place.
 
 Ask the user as a numbered list with a recommendation per item. The
-user answers with the exceptions only. Commit each skill change on its
-own.
+user answers with the exceptions only. Wait for the reply; act on no
+item before it. Commit each skill change on its own.
 
 ## 3. Budget and warnings
 

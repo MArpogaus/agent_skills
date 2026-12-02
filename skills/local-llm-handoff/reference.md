@@ -29,8 +29,8 @@ mode=${STUB_MODE:-done}
 case "$mode" in
   outage) echo "Connection error."; exit 1 ;;
   noreport) echo "WP-STATUS: done"; exit 0 ;;          # reviewer writes nothing
-  findings) [ -n "$REPORT" ] && printf '## x\nstatus: open\n' > "$REPORT"; echo "WP-STATUS: done" ;;
-  clean) [ -n "$REPORT" ] && echo CLEAN > "$REPORT"; echo "WP-STATUS: done" ;;
+  findings) [ -n "$REPORT" ] && printf '## x\nstatus: open\nopen: 1\n' > "$REPORT"; echo "WP-STATUS: done" ;;
+  clean) [ -n "$REPORT" ] && echo 'open: 0' > "$REPORT"; echo "WP-STATUS: done" ;;
   dirty) echo "half" >> "$WT/README.md"; exit 1 ;;    # leaves an uncommitted edit
   done) git -C "$WT" commit --allow-empty -qm "test: stub commit"; echo "WP-STATUS: done" ;;
 esac

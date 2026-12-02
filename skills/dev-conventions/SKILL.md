@@ -212,7 +212,7 @@ One fresh subagent per view, in parallel. Read `reference.md`,
 |---|---|---|
 | **Bugs** | wrong behaviour, regressions, unhandled real failures, contradictions, each with a reproduction | always |
 | **Simplicity** | KISS: the simpler alternative for each addition; what to delete; reinvented features; special treatments; rare-case code; backwards compatibility. POLS: names, defaults, output or side effects that differ from what the reader or the surrounding code expects | always |
-| **Consistency** | dead code, stale files, drifted docs and comments, one thing done two ways, duplicates, drift between repos, wrong or incomplete docs, Simplified Technical English | always |
+| **Consistency** | dead code, stale files, drifted docs, comments that section 7 does not allow, one thing done two ways, duplicates, drift between repos, wrong or incomplete docs, Simplified Technical English | always |
 | **Coverage** | rules of the user (`PRINCIPLES.md`, messages, overrides) that the change misses, weakens or contradicts | always |
 | **Security** | secrets, permissions, exposure, hardening | deployment, network, auth or secrets changed |
 | **Efficiency** | hot paths, UI latency, runtime, deploy time | performance-relevant code changed |
@@ -283,8 +283,9 @@ Always:
   review views Sonnet at high effort; coding and fixes Sonnet at medium
   effort; docs nits, tests, smoke and proof runs Haiku at low effort;
   Opus only after Sonnet failed on the task or when the user asks.
-  Keep briefs short. Spend at most 75 % of the token budget, and never
-  save tokens by skipping verification.
+  Keep briefs short. Spend at most 75 % of the token budget that the
+  user names or a usage meter shows; with neither, ask before a long
+  autonomous run. Never save tokens by skipping verification.
 - **Parallel agents own their files.** Give each its own files, scratch
   folder and build directory; the brief names what it must not touch.
   Agents delete their build directories at the end.
@@ -341,11 +342,10 @@ Always:
 - **Naming.** Use the most obvious name that matches the code, the same
   in code, configs, stages, plot labels and slides. Invent no terms.
 - **No comments in code.** The reason for odd code goes into the
-  docstring, the docs or the commit message. Allowed are only the
-  markers that a stack skill requires: cell markers, shebangs, pin
-  tags after hashes, file headers. A hook enforces the rule where the
-  stack has one (`git-conventions`, "Pre-commit hooks"). Leave no open
-  question in code or docs.
+  docstring, the docs or the commit message. Allowed are only cell
+  markers, shebangs, pin tags after hashes, file headers that a stack
+  skill requires, and tool directives (`# noqa`, `# shellcheck`). The
+  Consistency view checks it. Leave no open question in code or docs.
 - **Spacing.** One space after a sentence; Emacs docstrings and
   `;;; Commentary:` keep two.
 - **Simplified Technical English** in docs and outward text. Write at

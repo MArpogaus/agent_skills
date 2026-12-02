@@ -12,7 +12,7 @@ them only where the tools are unavailable.
 repo=$(pwd); d=$repo/runs; bt=$d/units; state=$d/state.txt; log=$d/log.txt
 mkdir -p "$d"
 say() { echo "$(date -Is) | $*" >> "$log"; }
-nfind() { grep -c '^status: open' "$d/findings.md" 2>/dev/null; true; }
+nfind() { grep -c '^status: open$' "$d/findings.md" 2>/dev/null; true; }
 stopped() { grep -q PHASE=done "$state"; }
 [ "$(nfind)" ] || : > "$d/findings.md"
 say "driver started (pid $$)"
@@ -39,10 +39,10 @@ while ! stopped; do
         write a test that fails without the fix. Run the check pipeline
         before committing. Conventional commit, never push, ignore the build
         directory and the prototype directories. Then set the finding's
-        status line to 'fixed in <commit>' or 'open (not small)'." \
+        status line to 'fixed in <commit>' or 'deferred: not small'." \
         </dev/null >> "$d/fix.log" 2>&1
       say "fix exit $? for: $title"
-    done < <(awk '/^## /{t=$0} /^status: open/{print t}' "$d/findings.md")
+    done < <(awk '/^## /{t=$0} /^status: open$/{print t}' "$d/findings.md")
   fi
 done
 { echo "# Results"; echo "- passes: $pass, clean passes: $clean"; } > "$d/done.md"
@@ -142,11 +142,6 @@ sys.exit(1 if mut else 0)
 
 ## Trap list (driver mode)
 
-- `VAR` unset in a child: `>> "$VAR"` becomes `>> ""` and every step of
-  the workflow reports a fake failure. Export (`RUN="$run" cmd`).
-- `grep -c x f || echo 0` prints `0\n0` on no match; the next
-  `$(( ))` syntax error kills the non-interactive script with no log
-  line after it. Use `grep -c x f; true`.
 - `pkill -f` matches the caller. Kill by PID from the pidfile
   (`dev-conventions`, section 5); use `kill-loop.py --dry` only as a
   liveness check.
@@ -182,10 +177,6 @@ sys.exit(1 if mut else 0)
   PID 1, its argv match forever: pattern liveness checks and
   heartbeat revive logic must skip `State: Z` or a dead driver blocks
   its own replacement.
-- A long round as one blocking tool call is unsteerable, and the
-  abort leaves the pi running as an orphan: launch long steps
-  detached, poll `exits/<name>` + `alive`, kill the wrapper's tree
-  before relaunching (`pgrep -P`).
 - The sandbox can end a detached run after a few minutes. When
   `alive` stops while the step is young, run that step in the
   foreground under `timeout`. Use chunks of at most 15 minutes. Keep

@@ -171,7 +171,7 @@ B=archive/$D                  # branch, a different name than the tag
 #    more than one owner: push a tag and a branch BEFORE the rewrite
 git tag "$T" "$OLD"
 git push origin "refs/tags/$T"
-git push origin "$OLD:refs/heads/$B"
+git push origin "${OLD}:refs/heads/$B"
 #    one owner: keep a local bundle and push nothing
 git bundle create ../<repo>-pre-rewrite.bundle --all
 

@@ -26,8 +26,7 @@ metadata: {stack: rust, requires: [dev-conventions, git-conventions, sandbox-env
 
 ## Toolchain and environment
 
-- Run cargo through the toolchain env, for example
-  `micromamba run -n <env> cargo build --workspace --locked`. The
+- Example: `micromamba run -n <env> cargo build --workspace --locked`. The
   `sandbox-env` skill owns how.
 - Only rustup reads `rust-toolchain.toml`. With conda-forge or nix,
   install that version explicitly (`rust=<ver>`), or use rustup in the
