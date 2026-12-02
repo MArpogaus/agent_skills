@@ -65,7 +65,7 @@ every session has it.
 | selfhosted              | Self-hosting: Ansible with run0 become, rootless Podman Quadlets, repo split, VM-first tests                          |
 | gtd                     | The Org agenda routine: capture, day review, inbox triage, retro and journal, weekly review                           |
 | session-finish          | End-of-session cleanup: jobs, leftovers, final review, git state, agenda, lessons, report                             |
-| local-pi-session        | Unattended pi sessions: driver loop, heartbeat without cron, sub-agent audit, shell traps                             |
+| local-pi-session        | Autonomous agent rounds: review and fix subagents with blocking calls; a detached driver only for night runs        |
 | local-llm-handoff       | Hand work from a Claude session to a local LLM: structure, tested kit, roles, shared-machine limits, harvest          |
 | sandbox-env             | Dev tools for the agent in its own home: uv, micromamba with conda-forge, nix when present                            |
 | ntfy-channel            | Agent and user chat over an ntfy topic: resolve server, topic and title, post with a hidden token, watch without echo |
