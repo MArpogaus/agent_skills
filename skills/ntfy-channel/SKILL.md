@@ -76,18 +76,18 @@ the sandbox is not an answer from the server.
 #!/bin/bash
 # Posts stdin to TOPIC with this agent's title. Prints the HTTP code.
 set -euo pipefail
-CFG=$HOME/.config/<host>/ntfy-agent.curl
+CFG=<token file>
 [ -r "$CFG" ] || { echo "no curl config: $CFG" >&2; exit 1; }
 MSG=$(cat)
 [ -n "$MSG" ] || { echo "empty message" >&2; exit 1; }
-printf '%s' "$MSG" | curl -s -o /dev/null -w "%{http_code}\n" --max-time 20 -K "$CFG" -H "Title: <your-title>" --data-binary @- https://<host>/<topic>
+printf '%s' "$MSG" | curl -s -o /dev/null -w "%{http_code}\n" --max-time 20 -K "$CFG" -H "Title: <your-title>" --data-binary @- https://<server>/<topic>
 ```
 
 To send a file, post it as an attachment with the same config. Run it
 outside the sandbox:
 
 ```bash
-curl -K "$CFG" -H "Title: <your-title>" -H "Filename: <name>.docx" -T <name>.docx https://<host>/<topic>
+curl -K "$CFG" -H "Title: <your-title>" -H "Filename: <name>.docx" -T <name>.docx https://<server>/<topic>
 ```
 
 **200 means delivered.** Report each other code as a failure. Do not
@@ -101,14 +101,14 @@ streams the topic and drops your own posts:
 ```bash
 #!/bin/bash
 # Streams TOPIC and prints every message this agent did not post.
-export CFG=$HOME/.config/<host>/ntfy-agent.curl
+export CFG=<token file>
 export SINCE=$HOME/.cache/ntfy-<your-title>/since
 export MINE="<your-title>"
 [ -r "$CFG" ] || { echo "STOP: no curl config $CFG"; exit 1; }
 mkdir -p "${SINCE%/*}"; [ -s "$SINCE" ] || echo 10m > "$SINCE"
 while true; do
   curl -sfN --max-time 1700 -K "$CFG" \
-       "https://<host>/<topic>/json?since=$(cat "$SINCE")" \
+       "https://<server>/<topic>/json?since=$(cat "$SINCE")" \
   | python3 -u -c '
 import json, os, sys
 since, mine = os.environ["SINCE"], os.environ["MINE"]
@@ -138,7 +138,7 @@ done
   all replies.
 - **If the watcher cannot receive, poll.** After each milestone and
   before you finish, read the topic with
-  `curl -sf -K "$HOME/.config/<host>/ntfy-agent.curl" "https://<host>/<topic>/json?since=<duration>&poll=1"`,
+  `curl -sf -K "<token file>" "https://<server>/<topic>/json?since=<duration>&poll=1"`,
   for example `since=2h`. Run it outside the sandbox too.
 - **Re-arm the monitor silently at each expiry.** Do not post or report
   the expiry, so expiry events do not fill the session. The `since`
