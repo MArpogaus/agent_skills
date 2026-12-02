@@ -37,8 +37,8 @@ abort a cherry-pick or run `cz bump` ("Pitfalls").
   checkout has uncommitted edits, run it in a detached worktree of
   `HEAD` (`git worktree add --detach "$TMPDIR/pc" HEAD`), because the
   formatting hooks rewrite those edits. Then run the full local check
-  of the project, not a subset (for example plain `make`). After the push, read the CI result with `gh run list`
-  and `gh run view`.
+  of the project, not a subset (for example plain `make`). After the
+  push, read the CI result with `gh run list` and `gh run view`.
 - **Stage paths by name.** Do not use `git commit -a`, a blind
   `git add -A` or `git add -p`. The first two pick up the user's own
   uncommitted edits. `git add -p` needs interactive input.
@@ -53,9 +53,9 @@ abort a cherry-pick or run `cz bump` ("Pitfalls").
 
 - **README section.** When you write or update the README of a public
   repo and it lacks the section, add one section with the heading
-  "Use of LLM Coding Tools". Its text is: "This project was developed with the help of LLM coding assistants. The authors
-  reviewed and take responsibility for all content." It names no
-  vendor or model.
+  "Use of LLM Coding Tools". Its text is: "This project was developed
+  with the help of LLM coding assistants. The authors reviewed and take
+  responsibility for all content." It names no vendor or model.
 - **Repos with only `main`, and untested work:** see
   [reference.md](reference.md), "Rare cases for agents".
 - **SSH to GitHub fails in the sandbox.** Run `gh auth setup-git` once
@@ -159,7 +159,7 @@ skill adds its own hooks (for example ruff in `python-dev`).
   and fails ([reference.md](reference.md), "Pitfalls").
 - **A generated block in docs** (for example a replication table built
   from results) gets a pre-commit hook that regenerates it and fails on
-  a diff. Never type such a block by hand.
+  a diff.
 - **Guard for "no AI attribution":** a `commit-msg` pygrep hook rejects
   `Co-Authored-By:`, `Assisted-by:`, `Generated with|by` at a line
   start and the robot emoji.
