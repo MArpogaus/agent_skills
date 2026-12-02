@@ -92,7 +92,7 @@ Two block kinds. Never paste output by hand.
   with `:results output replace :exports both`. The slide shows code
   and output from the same run.
 - **Figure code** (plotting script) stays in a Python `src` block next
-  to its figure (hard rule in `SKILL.md`) and runs silent.
+  to its figure (hard rule in `SKILL.md`).
 - Babel output never creates an Org heading. Write the heading by hand.
 - Format a signed number as a string with `%s`.
 
