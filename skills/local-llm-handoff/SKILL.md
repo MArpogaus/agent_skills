@@ -21,7 +21,7 @@ untested script becomes a false "blocked". The hand-off is done when
 the user can start it with one command and the kit has already run
 end to end without the model. The mechanics of drivers, heartbeats
 and audits are in `local-pi-session`. Read [reference.md](reference.md)
-for the incident list behind each rule and the stub-model and retry
+for the causes behind each rule and the stub-model and retry
 snippets.
 
 ## Hard rules
@@ -105,11 +105,11 @@ status line the driver greps.
    tool on baseline against itself (it must report a match) and on a
    deliberately changed copy (it must fail).
 3. Run the driver with a stub `pi` on `PATH` (reference.md), or a fake
-   script for each model it calls, through every branch listed in the
-   hard rules and every fault scenario. Read the log and state files
-   after each.
+   script for each model it calls. Run every branch listed in the hard
+   rules and every fault scenario. Read the log and state files after
+   each.
 4. Start the real model once with a trivial prompt from the user's
-   side: the model name, the provider and the sandbox's view of the
+   side. The model name, the provider and the sandbox's view of the
    kit directory must all work. Smoke runs use the cheapest model; the
    user picks the production model.
 5. Write `READY` with the start commit and the tested gate time.

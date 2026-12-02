@@ -1,25 +1,21 @@
 # Reference: local LLM hand-off
 
-## Incidents behind the rules (one night, 16 units, driver + sub-agents)
+## Causes behind the rules
 
-| Symptom | Cause | Rule |
-|---|---|---|
-| The first launch aborted: the gate's dvc run lost its working directory | the Claude session still built the baseline in the same fixed scratch worktree when the user started pi | READY file; own scratch paths per run |
-| Every review was "void" twice, about 8 minutes lost per unit | the driver grepped `diffs: [1-9]`, the audit tool printed `git diff calls: N`; and the driver's mutation whitelist matched a different indent than the audit printed | dry-run driver and audit together with a stub |
-| A finished unit was marked blocked | the reviewer's single `git` call failed for a few seconds, it wrote no report, the driver counted a missing report as findings | a missing report is void: retry, never "findings" |
-| Units 5 onward failed the result gate | unit 4 was allowed to rename an output; every later unit compared against the first baseline, where the rename was not allowed | gate against the last accepted state |
-| A rename slipped through the gate unchecked | the diff tool skipped files it could not pair and still printed "match" | a missing output outside ALLOW fails |
-| Five units blocked or skipped in 8 minutes | the model server was down 12 minutes; each pi call exited 1 in 15 s and counted as a failed attempt; half-written edits stayed in the tree and failed the next units' tests | outage = back off and retry; reset the tree before each attempt |
-| Driver, heartbeat and model all died at 16:20, nothing ran until 05:40 | the sandbox was suspended; a heartbeat in the same sandbox dies with it | resume must be idempotent; tell the user that a suspend needs a relaunch |
-| A relaunch would have marked a done unit as blocked | the driver saw HEAD equal to the start commit and read it as "the fix did nothing" | status per unit written only after acceptance; restart re-reads it |
-| A review was voided for writing scratch files | the audit exempted `/tmp` only for shell redirects, not for the write tool | test the audit with an allowed write |
-| ntfy posts failed silently | the model's sandbox was offline | ask about the network; local status file first |
-| The Claude session reported the driver dead while it ran | different sandboxes, different process tables | liveness by file times |
-| The launcher kept running as a monitor and rewrote state and tools | the user asked it to stay; the plan only knew "launch and end" | define the monitor role and its whitelist |
-
-The same model carried out single briefs ("Read BRIEF.md and carry it
-out", findings into one file) for hours without these problems: fewer
-moving parts, no inter-script formats.
+| Cause | Rule |
+|---|---|
+| The Claude session still built the baseline in the same fixed scratch worktree when the user started pi | READY file; own scratch paths per run |
+| The driver grepped `diffs: [1-9]`, the audit tool printed `git diff calls: N`; and the driver's mutation whitelist matched a different indent than the audit printed | dry-run driver and audit together with a stub |
+| The reviewer's single `git` call failed for a few seconds, it wrote no report, the driver counted a missing report as findings | a missing report is void: retry, never "findings" |
+| Unit 4 was allowed to rename an output; every later unit compared against the first baseline, where the rename was not allowed | gate against the last accepted state |
+| The diff tool skipped files it could not pair and still printed "match" | a missing output outside ALLOW fails |
+| The model server was down 12 minutes; each pi call exited 1 in 15 s and counted as a failed attempt; half-written edits stayed in the tree and failed the next units' tests | outage = back off and retry; reset the tree before each attempt |
+| The sandbox was suspended; a heartbeat in the same sandbox dies with it | resume must be idempotent; tell the user that a suspend needs a relaunch |
+| The driver saw HEAD equal to the start commit and read it as "the fix did nothing" | status per unit written only after acceptance; restart re-reads it |
+| The audit exempted `/tmp` only for shell redirects, not for the write tool | test the audit with an allowed write |
+| The model's sandbox was offline, so ntfy posts failed silently | ask about the network; local status file first |
+| Different sandboxes have different process tables | liveness by file times |
+| The user asked the launcher to stay; the plan only knew "launch and end" | define the monitor role and its whitelist |
 
 ## Stub `pi` for the dry run
 
