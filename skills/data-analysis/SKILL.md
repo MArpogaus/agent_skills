@@ -17,14 +17,13 @@ metadata: {stack: python statistics notebooks, requires: [dev-conventions, pytho
 
 This skill covers the analysis of one tabular export for a client.
 Notebook and figure code follow `python-dev` ("Notebooks", "Figures").
-Validation of models and pipelines follows `ml-project` ("Validating
-research code"). Confidential data follows `dev-conventions` ("6.
+Confidential data follows `dev-conventions` ("6.
 Sandbox and environment safety", Confidential data).
 
 ## Hard rules
 
-- Anonymize first. A script writes the working copy; the agent reads
-  only that copy.
+- Anonymize first. A script writes the working copy. Read only that
+  copy; before it exists, only the schema and aggregates.
 - Work in the order of the next section. Do not model before the keys
   and the meaning of the values are settled.
 - Each model changes exactly one thing against its predecessor and
@@ -44,7 +43,7 @@ Sandbox and environment safety", Confidential data).
   without a `[project]` table. Write `README.md`, not `README.org`.
 - Keep the raw export and the anonymized copy in ignored data folders.
 - The anonymization script drops names and replaces identifiers by
-  codes. Until the copy exists, read only the schema and aggregates.
+  codes.
 - Test every plot on a synthetic export with the same schema before it
   runs on real data.
 
@@ -73,7 +72,7 @@ done.
 - One numbered question per markdown cell. The next code cell answers
   it with one clear output.
 - Keep markdown short. Do not refer to question numbers.
-- Collect the decisions (E1 to En) and the questions to the data owner
+- Collect the decisions (numbered E1, E2, ...) and the questions to the data owner
   at the end.
 - Plots: one axes per cell, a fixed width constant, title, axis labels,
   legend, and counts on bars. Prefer readable classes to log axes. Use
@@ -102,7 +101,7 @@ done.
 - Scores: report one scale-free score, the negative log-likelihood per
   row from the order-level joint density, plus the CRPS in the unit of
   the data. Do not report an elpd sum.
-- Compare steps by LOO or by held-out orders.
+- Compare steps on the held-out folds of the folds file.
 
 ## Model section
 
@@ -120,11 +119,6 @@ a good and a bad case.
 
 - Readers are engineers with basic statistics. Put the intuition first.
 - Give each section a key message. Add a glossary.
-
-## Questions to the data owner
-
-- Ask at most six. Make each concrete.
-- Quote the number from the data that raises the question.
 
 ---
 
