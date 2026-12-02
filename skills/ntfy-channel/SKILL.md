@@ -49,26 +49,20 @@ other agents post into it. It is the notification channel of
 ## 1. Resolve the channel
 
 A topic name is not an address. `ntfy.sh` is the public server. Any
-person who guesses the topic can read it and post to it. A project
-almost always uses a private server.
+person who guesses the topic can read it and post to it.
 
-Find all three items before the first post:
+Use this scheme for every project:
 
-1. **The server.** Look for a curl config or a token file, for example
-   `~/.config/*/ntfy*.curl`. Its directory name usually names the
-   host. If nothing names the server, ask the user.
-2. **The topic.** A token often opens one prefix only, for example
-   `agent-*`. A 403 means that the topic is outside the scope of the
-   token, not that the server is wrong.
-3. **Your title.** Each agent on a shared topic needs its own title, so
-   that the user and the other watchers can tell the agents apart. The
-   user names it. Use that name exactly. When the user named no title,
-   ask for one before the first post. Autonomous: do not post until a
-   title is known; list it under "Open".
-
-Look in agent memory for a note on the channel first. If there is no
-note, write one. Record the server, the topic, the titles in use and
-the location of the scripts of each agent.
+1. **The server and the token file.** The user-level agent
+   instructions name both. When they do not, ask. Autonomous: do not
+   post, and list the gap under "Open".
+2. **The topic.** `agent-<project>`. A token often opens only the
+   prefix `agent-*`: a 403 means that the topic is outside the scope
+   of the token, not that the server is wrong. The user may name
+   another topic. Use it exactly.
+3. **Your title.** The short project name. Two agents on one topic need
+   different titles, so that the other watchers can tell them apart.
+   The user names the title when it differs from the project name.
 
 ## 2. Post
 
@@ -87,6 +81,13 @@ CFG=$HOME/.config/<host>/ntfy-agent.curl
 MSG=$(cat)
 [ -n "$MSG" ] || { echo "empty message" >&2; exit 1; }
 printf '%s' "$MSG" | curl -s -o /dev/null -w "%{http_code}\n" --max-time 20 -K "$CFG" -H "Title: <your-title>" --data-binary @- https://<host>/<topic>
+```
+
+To send a file, post it as an attachment with the same config. Run it
+outside the sandbox:
+
+```bash
+curl -K "$CFG" -H "Title: <your-title>" -H "Filename: <name>.docx" -T <name>.docx https://<host>/<topic>
 ```
 
 **200 means delivered.** Report each other code as a failure. Do not
