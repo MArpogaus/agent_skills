@@ -31,6 +31,8 @@ Run dir outside the repo: `rounds/`, `sessions/`, `log.txt`
    aborted round, kill the old wrapper's children (`pgrep -P`), and
    write any kill pattern bracketed (`sessions/review[8]`) or it
    matches your own command line.
+   When the sandbox ends detached runs early, see reference.md, "Trap
+   list".
 2. Judge by one machine line: the review report's LAST line is
    `open: <n>` (template `tools/prompts/reviewer.md`); `subagent.sh`
    reads it and exits 0 only for `open: 0` on an audited transcript.

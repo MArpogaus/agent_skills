@@ -185,3 +185,8 @@ sys.exit(1 if mut else 0)
   abort leaves the pi running as an orphan: launch long steps
   detached, poll `exits/<name>` + `alive`, kill the wrapper's tree
   before relaunching (`pgrep -P`).
+- The sandbox can end a detached run after a few minutes. When
+  `alive` stops while the step is young, run that step in the
+  foreground under `timeout`, in chunks of at most 15 minutes, and
+  keep the state in `state.txt`. Detach only a run that must outlive
+  the session.
