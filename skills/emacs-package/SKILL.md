@@ -170,6 +170,8 @@ never runs a whole foreign hook.
   subprocess is `call-process-region`.
 - For a built-in loaded on demand, use `declare-function` and `defvar`,
   not `require`.
+- An interactive command without a key binding is not dead code: the
+  user runs it with M-x.
 - A map that is active only in the package's own temporary buffers
   (`C-c C-c` in an edit buffer) is the exception to the no-key-bindings
   rule.
