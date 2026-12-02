@@ -84,16 +84,21 @@ Follow the `gtd` skill, "Hard rules".
 ## 6. Lessons
 
 Read back the user's messages of this session and look for
-corrections, repeated instructions and frustration.
+corrections, repeated instructions and frustration. Each lesson goes
+to one place:
 
-- A fact about how the user works goes into memory, unless a skill
-  already says it.
-- Replace an outdated memory note. Do not append a correction. Delete
-  a note when a skill covers it or contradicts it.
 - A rule that a skill already has but you broke: say so in the report.
-  Do not repeat it in memory.
-- A rule that a skill lacks or gets wrong: propose the exact change to
-  that skill in the report.
+  Write it nowhere else.
+- A rule that a skill lacks or gets wrong, or a fact about how the
+  user works: write it into `<reflection note>`, below its skill, with
+  the source tag `[<project>, <date>]`, in a few lines. Merge it with
+  an item on the same point. Put it under "Applies now" when the user
+  confirmed it in this session, else under "Proposed".
+- A trap or fact about this repo that neither its code nor its docs
+  show: project memory. Replace an outdated note; do not append a
+  correction. Delete a note that a skill now covers.
+- The state of unfinished work goes to the agenda or a `HANDOFF.md`
+  (`dev-conventions`, section 2), not into memory.
 
 ## 7. Report
 
