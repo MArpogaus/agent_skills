@@ -27,6 +27,9 @@ metadata: {stack: emacs, requires: [git-conventions]}
 - Add `;; Assisted-by: <tool name>` to every file of a package that is
   on MELPA or that the user asked to submit to MELPA. Keep it where it
   exists ("File headers").
+- In a docstring, write a symbol as `` `symbol' `` and an apostrophe as
+  a plain `'`. Use `\=` only before a quote that starts a quoted form
+  in an example. Guard: `relint`.
 
 Read [reference.md](reference.md) before you build or debug overlays,
 display properties, margins, fringes, header lines or scrolling over tall

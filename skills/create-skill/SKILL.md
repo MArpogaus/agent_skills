@@ -123,9 +123,9 @@ Create `skills/<name>/SKILL.md` with:
 ### 6. Grow by replacing
 
 A skill competes for the agent's attention with every other loaded
-skill. The agent skims a long skill and breaks its rules. When the user
-corrects the same thing twice, add the rule, and look for a rule that it
-makes redundant.
+skill. The agent skims a long skill and breaks its rules. A rule enters
+a skill only from the reflection round (`knowledge-management`,
+section 2). Add the rule and delete the rule it makes redundant.
 
 ### 7. File structure
 

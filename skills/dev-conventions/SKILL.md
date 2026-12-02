@@ -31,8 +31,6 @@ writes tests, script a destructive step or write `findings.md`.
   restructure starts with an agreed data flow, file layout and tooling.
 - **Blockers stop that part of the work.** Interactive: ask.
   Autonomous: never ask and never wait (section 2).
-- **Run it and look at it before you report.** Screenshot what draws
-  (UI, plots, slides, GIFs) in each theme and mode.
 - **One shared project environment.** The lead changes it only after
   the user agreed. Subagents use it and never change it. No project
   code runs in another environment (`python-dev`, "uv and the
@@ -48,7 +46,8 @@ writes tests, script a destructive step or write `findings.md`.
 
 - **Research order for a new feature:**
   1. The repo, the standard library and the platform (systemd, the
-     editor, the framework).
+     editor, the framework). Use the language and file formats that
+     the repo already uses.
   2. The installed dependencies.
   3. Online: a maintained tool or library (recent releases, active
      issues). Use it when it does the job.
@@ -133,7 +132,8 @@ writes tests, script a destructive step or write `findings.md`.
   `.git/info/exclude`.
 - **Report and plan files:** never delete one without the user's
   agreement.
-- **Findings** go in the chat as a numbered list with stable numbers.
+- **Findings of a review loop** go in the chat as a numbered list with
+  stable numbers.
   Ask for decisions with the question tool, citing item numbers.
 - **"Do we need X?"** is a question: answer, change nothing.
 - **"Plan first", "discuss first", "report first",** "what do you
@@ -147,12 +147,14 @@ writes tests, script a destructive step or write `findings.md`.
   draft as `gtd`, section 6, says. No emojis, no marketing. No draft: a
   blocker issue in a repo that the user owns, an issue the user asked
   for, a post to the user's notification channel.
-- **Deliverables.** Answers go in the chat as Markdown. A report for
-  the user (review, retro, analysis) goes to `<notes dir>`
-  (`knowledge-management`, section 1); the chat holds the result and
-  the link. Make no HTML page, artifact or chart unless the user asks.
+- **Deliverables.** Answers go in the chat as Markdown. A written
+  report that the user asked for (retro, analysis, review write-up)
+  goes to `<notes dir>` (`knowledge-management`, section 1); the chat
+  holds the result and the link. Make no HTML page, artifact or chart
+  unless the user asks.
 - **Language.** The user writes German, English or both, with typos.
-  Read the intent; do not ask about wording. Chat replies and
+  Read the intent; do not ask about wording. "Sorry, wrong terminal"
+  means: ignore that prompt and continue the earlier task. Chat replies and
   notification posts follow principle 11. Files and commit messages are
   English, unless the file around them is German (agenda: `gtd`).
   German text uses German spelling (ß, 15.000); names and addresses
@@ -164,7 +166,10 @@ writes tests, script a destructive step or write `findings.md`.
 - **Measure every claim** (numbers, citations, "raises X") by running
   code or reading the source (`gh api repos/O/R/contents/PATH`). Check
   a claim against the data it is about, never against a substitute
-  such as a synthetic or timing run.
+  such as a synthetic or timing run. Screenshot what draws (UI, plots,
+  slides, GIFs) in each theme and mode. A tool you need for a check is
+  missing: install it for yourself (`sandbox-env`) and run it, or name
+  each claim you could not verify.
 - **Do the checks you can do yourself.** Never hand the user a check
   that your tools can run (references, logs, file states).
 - **Reproduce in the user's real setup** (configuration, window size,

@@ -222,7 +222,8 @@ Check every package that comes from a configuration for these:
 - **`listp` before `functionp`.** An interpreted lambda is a list. Check
   `functionp` first.
 - **Private API of other packages** (`project--find-in-directory`). Use
-  the public entry. When there is none, say so in a comment at the call.
+  the public entry. When there is none, name it in the docstring of the
+  caller.
 - **Docstrings copied from a sibling mode.** Read every docstring once
   as a user.
 - **A declaration between `;;;###autoload` and its definition** takes

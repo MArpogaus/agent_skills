@@ -2,7 +2,7 @@
 name: python-dev
 description: >
   Python project conventions: skeleton-based setup, setuptools with
-  one version source, uv without touching the user's environment,
+  one version source, uv in the one shared `.venv`,
   NumPy docstrings, pytest-xdist, CI matrix, MkDocs + mkdocstrings +
   mike docs, commitizen, README.org and matplotlib figures. Use in
   any repo with `pyproject.toml` or Python sources, before editing

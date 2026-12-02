@@ -74,7 +74,6 @@ the sandbox is not an answer from the server.
 
 ```bash
 #!/bin/bash
-# Posts stdin to TOPIC with this agent's title. Prints the HTTP code.
 set -euo pipefail
 CFG=<token file>
 [ -r "$CFG" ] || { echo "no curl config: $CFG" >&2; exit 1; }
@@ -100,7 +99,6 @@ streams the topic and drops your own posts:
 
 ```bash
 #!/bin/bash
-# Streams TOPIC and prints every message this agent did not post.
 export CFG=<token file>
 export SINCE=$HOME/.cache/ntfy-<your-title>/since
 export MINE="<your-title>"

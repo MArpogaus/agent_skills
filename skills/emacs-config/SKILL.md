@@ -111,8 +111,7 @@ user's checkout. Make no other clone.
 
 Do this only when the user says "sync elpaca" or "delete builds", or
 asks to test the fix in the running Emacs. It is the one exception to
-the rule never to touch the user's environment (`dev-conventions`, "Hard
-rules"). The running Emacs loads packages from
+principle 7 of `PRINCIPLES.md`. The running Emacs loads packages from
 `<user home>/.emacs.d/elpaca`. The elpaca source clone does not have the
 work commit. For each changed package:
 

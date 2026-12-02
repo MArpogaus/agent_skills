@@ -91,7 +91,7 @@ lesson goes to one place:
 - A rule change that the user confirmed in this session: one line in
   `<overrides note>`, in its format, naming the skill section it
   patches. When another override patches the same section, merge both
-  rules into that line and tell the user.
+  rules into that line, or ask which holds when they contradict.
 - A repo trap or fact, and unfinished work: the place that
   `knowledge-management`, section 1, names.
 

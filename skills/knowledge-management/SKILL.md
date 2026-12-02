@@ -22,8 +22,8 @@ This skill applies principles 5 and 10 of `PRINCIPLES.md`.
 
 - Before you write a fact, answer: who reads it, how long it stays
   true, may it be public. Section 1 gives the one place.
-- When the session-start hook prints a warning, tell the user before
-  the first task.
+- When the budget check at session start prints a warning, tell the
+  user before the first task.
 
 ## 1. Places
 
@@ -73,7 +73,8 @@ the overrides, the loaded skills and the memory index before its first
 step. The limits:
 
 - `PRINCIPLES.md`: at most 600 words;
-- user-level instructions: at most 60 lines, imports not counted;
+- user-level instructions: at most 60 lines, imported files not
+  counted;
 - overrides: at most 10, none older than 21 days, at most one per
   skill section;
 - friction log: at most 30 entries;
@@ -83,7 +84,8 @@ step. The limits:
 `tools/context-budget.sh [--warn] <overrides note> <friction log>`
 (relative to this skill's directory) prints each size against its
 limit and exits non-zero when one is over. With `--warn` it prints
-only the problems; a session-start hook runs it that way.
+only the problems; the session start of the user-level instructions
+runs it that way (a session-start hook may replace that step).
 
 ---
 
