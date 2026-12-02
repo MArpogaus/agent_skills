@@ -137,8 +137,8 @@ extra:
 - **Run scripts name their interpreter.** After a dependency bump,
   check the `PATH` of every run script for an old venv. Print the
   package version before a long run.
-- **`.venv` points to an interpreter outside the sandbox.** Run the
-  checks with `uvx --with <dependencies>` and say so.
+- **`.venv` points to an interpreter outside the sandbox.** Tell the
+  user. Run no project code elsewhere.
 - **Word output without dependencies.** Edit `word/document.xml` as
   text (paragraph spans by tag depth), so namespace declarations and
   `mc:Ignorable` stay intact. Tracked changes are `w:ins` and `w:del`

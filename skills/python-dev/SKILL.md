@@ -167,7 +167,7 @@ change `.venv` or the lock file: the lead runs them only after the
 user agreed.
 
 - Run code and tests with `uv run --no-sync` or `.venv/bin/python`.
-  Without `.venv`, use the system `python3`.
+  Without `.venv`, ask the user.
 - In a git worktree, the editable install in `.venv` points to the
   main checkout. Run `PYTHONPATH=src <repo>/.venv/bin/python` there.
   Print the code you import first, for example
