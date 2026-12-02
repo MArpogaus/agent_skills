@@ -191,7 +191,7 @@ fixed seed. Tests and scripts look a DGP up by name with
    effects and counterfactuals.
 4. **Frozen-data contracts**: the regeneration checks above.
 5. **Stability guards**: one test for each fixed regression, with
-   the symptom in a comment.
+   the symptom in its docstring.
 
 ### Tolerances that catch regressions
 
