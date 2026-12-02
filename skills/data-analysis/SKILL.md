@@ -88,7 +88,7 @@ done.
   measured heights are wrong. Check font, menu and breadcrumb as well as
   heights.
 - Headless Chromium setup: `sandbox-env`, reference.md, "Headless
-  Chromium".
+  Chromium (Playwright)".
 
 ## Model ladder
 
