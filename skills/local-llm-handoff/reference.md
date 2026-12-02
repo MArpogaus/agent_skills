@@ -120,3 +120,27 @@ anonymize its paragraphs) in one wrapper script:
 - Write the joined output only when every batch passed, atomically,
   and only when its text changed, so file-time checks downstream stay
   quiet.
+
+## Headless Claude and pi
+
+- **Who runs pi.** A headless Claude (`-p`) has a Bash limit of 10
+  minutes. Background jobs and wake-up tools hang in `-p` mode. The
+  outer worker runs pi, then resumes the Claude session with "pi done,
+  check and deliver". Disallow the wake-up, monitor and cron tools for
+  such a run.
+- **Environment variables.** They do not cross the sandbox wrapper: a
+  Claude started on the host through the wrapper runs in a new
+  container without the caller's variables. Pass settings in the
+  message or in a file, or run the tool outside the wrapper.
+- **Session brief.** A brief given with `--append-system-prompt` applies
+  only at the session start. Store its hash. Start a new session when
+  the hash changes.
+
+## Confidential text
+
+Split the work. The agent reads only structure (counts, headings,
+check output) and the local model reads the content. Check scripts
+replace reading (quote and line citations, word order). Text that the
+user pastes into the chat leaves the machine: record it as an
+exception in the AI declaration. Rule: `dev-conventions`, "6. Sandbox
+and environment safety", "Confidential data".

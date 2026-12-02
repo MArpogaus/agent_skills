@@ -54,6 +54,9 @@ snippets.
   fits the answer, and a check of the stop reason (reference.md,
   "Calling pi from scripts"). Otherwise a run hangs before its first
   request, or a cut-off answer passes as done.
+- A headless Claude session that steers pi never runs pi itself. The
+  outer worker runs pi and resumes the Claude session when pi ends
+  (reference.md, "Headless Claude and pi").
 - Check liveness by file times, never by process tables. The Claude
   session and the model run in different sandboxes and see different
   PIDs.
