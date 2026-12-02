@@ -26,18 +26,15 @@ metadata: {stack: rust, requires: [dev-conventions, git-conventions, sandbox-env
 
 ## Toolchain and environment
 
-- Install the toolchain and the native build dependencies (`pkg-config`,
-  C compiler, system libraries) in the agent's home, never in the user's
-  environment. The `sandbox-env` skill owns how.
-- Run cargo through that env, for example
-  `micromamba run -n <env> cargo build --workspace --locked`.
+- Run cargo through the toolchain env, for example
+  `micromamba run -n <env> cargo build --workspace --locked`. The
+  `sandbox-env` skill owns how.
 - Only rustup reads `rust-toolchain.toml`. With conda-forge or nix,
   install that version explicitly (`rust=<ver>`), or use rustup in the
   agent's home. A newer clippy can add lints that CI does not have yet.
 - The user runs the debug build from the repository's `target/`, for
-  example `target/debug/<bin>`. Build the binary the user runs into that
-  directory. A build in a separate `CARGO_TARGET_DIR` leaves the user on
-  a stale binary.
+  example `target/debug/<bin>`. A build in a separate `CARGO_TARGET_DIR`
+  leaves the user on a stale binary.
 - Parallel agents in separate worktrees each build into their own
   `CARGO_TARGET_DIR`. A shared one links a crate of another worktree
   without an error, because cargo gives the same crate the same artifact
@@ -54,10 +51,9 @@ cargo clippy -p <crate> --all-targets --locked -- -D warnings
 cargo test -p <crate> --locked
 ```
 
-- Always pass `--locked`. `Cargo.lock` is committed.
+- `Cargo.lock` is committed.
 - To add a dependency, run `cargo add <crate>` and commit `Cargo.toml`
-  and `Cargo.lock` together. Never run `cargo update` for other
-  dependencies.
+  and `Cargo.lock` together.
 - Before a push, run the workspace form:
   `cargo clippy --workspace --all-targets --locked -- -D warnings`,
   `cargo test --workspace --locked`, `cargo deny check`.
