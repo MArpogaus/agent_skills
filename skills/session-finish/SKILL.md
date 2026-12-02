@@ -4,8 +4,8 @@ description: >
   The cleanup at the end of a working session: stop or report background
   jobs, scan each touched repo for leftovers, finish the review loop,
   settle git state and report files, update the user's GTD agenda,
-  record lessons in memory or as skill changes, and give a short final
-  report. Run it once per session, not after each task. Use when the
+  record friction, confirmed overrides and repo facts, and give a
+  short final report. Run it once per session, not after each task. Use when the
   user ends the session ("finish", "wrap up", "Feierabend", "session
   beenden", "done for today"). Use before the last message of an
   autonomous session.
@@ -27,10 +27,9 @@ first commit hash in this session's commit output for that repo.
 - Never delete the user's files. Stashes, pushes and agenda states
   follow the "Hard rules" of `dev-conventions`, `git-conventions` and
   `gtd`.
-- Report and plan files follow `dev-conventions`, "2. Asking and
-  acting", and its reference.md, "findings.md".
-- Step 6 proposes skill changes. Edit a skill there only when the user
-  agrees.
+- Step 6 edits no skill. It writes `<friction log>` and
+  `<overrides note>`; the weekly reflection round changes the skills
+  (`knowledge-management`, section 2).
 
 ## 1. Background work
 
@@ -59,10 +58,9 @@ For each repo the session touched:
 
 ## 3. Review
 
-If anything was committed since the last completed final round, run the
-final round of `dev-conventions`, "4.4 Final round". When reviews are
-off (`dev-conventions`, "4. Continuous review"), read your own diff once
-with the Simplicity view.
+If anything was committed since the last clean review loop, run the
+loop of `dev-conventions`, "4. Review loop". It also says what to do
+when reviews are off.
 
 ## 4. Git state
 
@@ -76,29 +74,29 @@ Follow the `gtd` skill, "Hard rules".
 
 - Find the agenda project of each repo: its name, or the repo link
   under `Information`.
-- Set a finished task to `DONE` when the user confirmed it, else list
-  it as "to close".
-- Add follow-ups, filed issues and open blockers that are not in the
-  agenda yet as inbox items. Use `gtd`, "Capture from another repo".
+- List each agenda task that this session finished under "to close"
+  in the report. The agenda session closes it.
+- Add open blockers and follow-ups that are not in the agenda yet as
+  inbox items (`gtd`, "Capture from another repo").
 
 ## 6. Lessons
 
 Read back the user's messages of this session and look for
-corrections, repeated instructions and frustration. Each lesson goes
-to one place:
+corrections, repeated instructions, frustration and lost time. Each
+lesson goes to one place:
 
-- A rule that a skill already has but you broke: say so in the report.
-  Write it nowhere else.
-- A rule that a skill lacks or gets wrong, or a fact about how the
-  user works: write it into `<reflection note>`, below its skill, with
-  the source tag `[<project>, <date>]`, in a few lines. Merge it with
-  an item on the same point. Put it under "Applies now" when the user
-  confirmed it in this session, else under "Proposed".
+- Friction (what went wrong or cost time, and its suspected cause):
+  one line in `<friction log>`, in its format. A rule that a skill has
+  but you broke is friction too.
+- A rule change that the user confirmed in this session: one line in
+  `<overrides note>`, in its format, naming the skill section it
+  patches. When another override patches the same section, tell the
+  user.
 - A trap or fact about this repo that neither its code nor its docs
   show: project memory. Replace an outdated note; do not append a
-  correction. Delete a note that a skill now covers.
-- The state of unfinished work goes to the agenda or a `HANDOFF.md`
-  (`dev-conventions`, section 2), not into memory.
+  correction.
+- The state of unfinished work: the agenda or a `HANDOFF.md`
+  (`dev-conventions`, section 2), never memory.
 
 ## 7. Report
 
@@ -109,7 +107,7 @@ item:
 - **Running**: jobs from step 1.
 - **Open**: blockers, issues, unpushed work, stashes, unmerged
   branches, "to close" tasks.
-- **Lessons**: proposals from step 6.
+- **Lessons**: what step 6 wrote, one line each.
 
 ---
 

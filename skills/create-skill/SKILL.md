@@ -25,8 +25,8 @@ Commit the change with the type `docs(<skill>):`.
 - The description ends with a trigger sentence that starts with "Use
   when", "Use in" or "Use before". It names the files, commands or user
   words that load the skill.
-- `SKILL.md` has at most 1,500 words (`wc -w`); `dev-conventions` is
-  exempt. A rule that applies often stays in `SKILL.md`. Rare detail
+- `SKILL.md` has at most 1,500 words (`wc -w`); `dev-conventions` has
+  at most 3,500 words. A rule that applies often stays in `SKILL.md`. Rare detail
   (rare pitfalls, long config files, arithmetic) goes into one
   `reference.md` beside it, or a `reference/` folder when there are
   several files. One line in `SKILL.md` says when to read it.
@@ -145,15 +145,16 @@ are relative to the skill directory.
 ### 8. Review against the user's rules
 
 Do this step when you create or change a skill from session experience.
-Check the change as the Coverage view (`dev-conventions`, "4.3
-Reviewers") does:
+Check the change as the Coverage view (`dev-conventions`, "4.1
+Views") does:
 
 1. Read the user's messages of the sessions that led to the change.
-2. Read the memory notes that touch the skill's domain.
+2. Read `PRINCIPLES.md` and the overrides in `<overrides note>` that
+   patch the skill.
 3. Check that the skill holds each rule that the user stated. Add the
    rules that are missing. Remove the rules that the user withdrew.
-4. Check that each new rule names its guard, as `dev-conventions`,
-   "1. Design principles", "Every rule has a guard" requires.
+   Add no rule for a rare case (principle 1).
+4. Check that each new rule names its guard (principle 4).
 
 ### 9. Verification
 

@@ -176,7 +176,7 @@ correct deck. Do these steps after each build.
    says.
 
 In each review round whose range changes a deck, add these views to
-those in `dev-conventions`, "4.3 Reviewers":
+those in `dev-conventions`, "4.1 Views":
 
 - Density and budget: frame count, words per frame, text-only runs.
 - Consistency with the user's style: tone, titles, colours, the decks

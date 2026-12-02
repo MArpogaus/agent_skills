@@ -16,9 +16,8 @@ metadata: {stack: emacs, requires: [dev-conventions, emacs-package, git-conventi
 
 ## Hard rules
 
-- **`emacs.org` is the single source of truth and holds the code:**
-  set `REVIEW_SKIP='*.md'` (`dev-conventions`, "4.1 Arm the commit
-  monitor"). `lisp/*.el`, `init.el` and `early-init.el` are tangled
+- **`emacs.org` is the single source of truth and holds the code.**
+  `lisp/*.el`, `init.el` and `early-init.el` are tangled
   artifacts: never edit them. Tangle only when the user asks for it
   ("retangle", "you may tangle"). Otherwise the user tangles.
 - **No test files in this repository.** Do not create `test/` or ERT
