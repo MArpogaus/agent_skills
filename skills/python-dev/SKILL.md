@@ -24,8 +24,9 @@ or docs configuration.
 
 ## Hard rules
 
-- Run no `uv sync`, `uv run`, `uv add`, `uv remove` or `uv lock`
-  unless the user asks (section "uv and the environment").
+- Run in the project `.venv` with `uv run --no-sync` (or `--frozen`).
+  Ask before `uv sync`, `uv add`, `uv remove`, `uv lock` or any other
+  change to `.venv` (section "uv and the environment").
 - Never write a literal version into `pyproject.toml` or
   `__init__.py` (section "One version source").
 - Usage examples live only in notebooks. Docstrings are API reference
@@ -158,12 +159,14 @@ plus ruff (`--fix`) and ruff-format. The additions are in
 
 ## uv and the environment
 
-The environment and the lock file belong to the user. `uv run` and
-`uv sync` re-sync `.venv` and can replace the interpreter under a
-running kernel.
+The environment and the lock file belong to the user. A plain
+`uv run` and `uv sync` re-sync `.venv` and can replace the interpreter
+under a running kernel.
 
-- Run code and tests with `.venv/bin/python`. Without `.venv`, use
-  the system `python3`.
+- Run code and tests with `uv run --no-sync` or `.venv/bin/python`.
+  Without `.venv`, use the system `python3`.
+- In a git worktree, the editable install in `.venv` points to the
+  main checkout. Run `PYTHONPATH=src <repo>/.venv/bin/python` there.
 - A tool that starts `python` itself (`dvc repro`, `make`) runs with
   the project venv first on `PATH`: `PATH=$PWD/.venv/bin:$PATH dvc repro ...`.
 - Where the edit is part of the task, you may edit the dependency
