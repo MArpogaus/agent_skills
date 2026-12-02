@@ -116,17 +116,18 @@ writes tests, script a destructive step or write `findings.md`.
      one-line options that make sense without the session history.
    - **Continue at once** on submit. Read the free text: it can change
      the task.
-3. Autonomous: record the blocker as an agenda inbox item and, in a
-   repo that the user owns, a GitHub issue (`gtd`, "Capture from another
-   repo") with evidence and options. When the stack skill names a
-   default for this case, take it and say so in the issue. Otherwise
-   work on something else. Do not decide the blocker.
+3. Autonomous: record the blocker with evidence and options (next
+   bullets). When the stack skill names a default for this case, take
+   it and say so in the record. Otherwise work on something else. Do
+   not decide the blocker.
 
 - **Issues.** Before you file one, check the open issues and the
   roadmap. The user owns a repo under the user's account or in an
   organisation that the user names.
-- **Follow-ups and blockers** go to the agenda inbox (`gtd`, "Capture
-  from another repo"), not to files in the repo. The one exception is
+- **Follow-ups and blockers:** record each as an agenda inbox item
+  (`gtd`, "Capture from another repo"). A blocker in a repo that the
+  user owns also gets a GitHub issue. Never put one in a repo file. The
+  one exception is
   `HANDOFF.md` for open work, written only when another worker
   continues or the user asks. Never commit it: list it in
   `.git/info/exclude`.
@@ -246,7 +247,8 @@ available.
      one reviewer with all views, at high effort.
    - Research and analysis code: two clean rounds of the Bugs and
      Results views end the loop.
-5. **Round 3 still has a breaks or endangers finding:** stop and find
+5. **Round 3 or a later round still has a breaks or endangers
+   finding:** stop and find
    the cause (principle 12). Fix it, then start a new loop.
 6. Report what changed, what was rejected and what is open.
 
@@ -296,8 +298,8 @@ Always:
   that delivers a branch or an issue, after you checked that the GitHub
   app can write to the repo.
 - **One topic per session** (principle 9). Hand over through the
-  agenda and `HANDOFF.md` (`knowledge-management`, section 1), then
-  ask the user to start a fresh session.
+  agenda, or `HANDOFF.md` as section 2 allows, then ask the user to
+  start a fresh session.
 - **"Where are we?"**: done, running, next, blocked.
 - **The user runs the job.** When the user starts or restarts a job on
   the host, say when it is safe and give the exact command or a script.

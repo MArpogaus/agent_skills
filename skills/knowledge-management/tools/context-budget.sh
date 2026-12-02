@@ -33,7 +33,7 @@ for f in "$skills"/*/SKILL.md; do
 done
 
 if [ -f "$claude/CLAUDE.md" ]; then
-	report "user-level CLAUDE.md (lines, imports not counted)" "$(wc -l <"$claude/CLAUDE.md")" 60
+	report "user-level CLAUDE.md (lines, imports not counted)" "$(grep -vc '^@' "$claude/CLAUDE.md")" 60
 fi
 
 items=$(grep -c '^- \[' "$overrides" || true)

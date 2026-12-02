@@ -54,7 +54,7 @@ Start detached (there is no cron): `setsid nohup bash driver.sh > driver.out 2>&
 ## Heartbeat without cron
 
 The heartbeat only revives the driver script. It must never wake an
-agent that reads the task description and "continues" it — that agent
+agent that reads the task description and "continues" it. That agent
 will rewrite the state and end the run.
 
 ```sh
@@ -152,7 +152,7 @@ sys.exit(1 if mut else 0)
   liveness check.
 - `pgrep -f <session name>` never matches runners whose cmdline is bare
   (`pi`); PID 1 can share that name and confuses liveness checks.
-- Killing a child under a non-reaping PID 1 leaves permanent zombies —
+- Killing a child under a non-reaping PID 1 leaves permanent zombies:
   cosmetic, do not "fix" them.
 - A woken heartbeat agent that reinterprets the state file sets
   `PHASE=done` itself and ends the run while everything looks healthy.

@@ -124,12 +124,12 @@ stay and watch, so plan for it.
 - **Driver**: the only writer of the state file. Runs from a copy of
   `driver.sh` in the run directory, so edits to the kit never hit a
   running bash script.
-- **Monitor** (optional, the launcher session kept alive): polls the
-  log, appends to `observations.md`, and may only do the actions on a
-  whitelist in `PLAN.md`: restart a dead driver, fix a gate or audit
-  tool between units with a recorded replay test, reset a unit that an
-  outage or suspend broke. Every intervention is one dated line in the
-  log.
+- **Monitor** (optional): the launcher session, kept alive. It polls
+  the log and appends to `observations.md`. It may do only the actions
+  on the whitelist in `PLAN.md`: restart a dead driver, fix a gate or
+  audit tool between units with a recorded replay test, reset a unit
+  that an outage or suspend broke. Each intervention is one dated line
+  in the log.
 
 ## 5. Hand over
 

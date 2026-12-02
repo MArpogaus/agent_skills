@@ -7,7 +7,6 @@ Read the section that `SKILL.md` names.
 ```python
 """<One-line package summary>."""
 
-# Importing the module registers the custom distributions upstream.
 from <package> import distributions  # noqa: F401
 ```
 

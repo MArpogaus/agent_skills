@@ -33,11 +33,11 @@ defaults. When two of them conflict, say so in one line.
    edits, environment and data, and everything that leaves the machine
    (mail, posts, pushes, deletions), change only on the user's word.
 8. **The lead works and delegates on purpose.** The lead is the agent
-   that talks to the user. It does the work itself and delegates only:
-   independent work that runs in parallel, reviews that need fresh
-   eyes, large mechanical work that a smaller model does cheaper, and
-   wide reading where only the result counts. Each spawn names its
-   model and effort.
+   that talks to the user. It does the work itself. It delegates only
+   four kinds of work: independent parallel work, reviews that need
+   fresh eyes, large mechanical work for a smaller model, and wide
+   reading where only the result counts. Each spawn names its model
+   and effort.
 9. **Focus beats volume.** One main thing per day, one topic per
    session. Capture a new idea; do not switch to it.
 10. **Learning closes the loop.** When it happens, friction goes to the
@@ -50,7 +50,7 @@ defaults. When two of them conflict, say so in one line.
     necessary. One meaning per rule. The result comes first, in the
     language of the user's last message.
 12. **Converge, then stop.** Fix the scope before you polish. A loop
-    ends when it is clean. When round 3 still finds a real error, stop
+    ends when it is clean. When round 3 or a later round still finds a real error, stop
     and find the cause: fixes that add text, an ambiguous rule, a
     drifting view. Fix the cause, then run the loop again.
 

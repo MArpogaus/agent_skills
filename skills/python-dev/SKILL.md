@@ -25,9 +25,8 @@ fails ("Pitfalls").
 
 ## Hard rules
 
-- Run project code only in the one shared `.venv`, with
-  `uv run --no-sync`. The lead changes `.venv` only after the user
-  agreed; subagents never change it (section "uv and the environment").
+- Run project code only in the shared `.venv`, with
+  `uv run --no-sync` (`dev-conventions`, "Hard rules").
 - Never write a literal version into `pyproject.toml` or
   `__init__.py` (section "One version source").
 - Usage examples live only in notebooks. Docstrings are API reference
@@ -98,7 +97,7 @@ name = "<hyphenated-name>"
 dynamic = ["version"]
 requires-python = ">=3.11"
 readme = "README.md"
-dependencies = []  # keep minimal
+dependencies = []
 
 [project.optional-dependencies]
 test = ["pytest", "pytest-xdist", "pytest-env"]
@@ -163,8 +162,7 @@ plus ruff (`--fix`) and ruff-format. The additions are in
 
 A plain `uv run` re-syncs `.venv` and can replace the interpreter
 under a running kernel. `uv sync`, `uv add`, `uv remove` and `uv lock`
-change `.venv` or the lock file: the lead runs them only after the
-user agreed.
+change `.venv` or the lock file.
 
 - Run code and tests with `uv run --no-sync` or `.venv/bin/python`.
   Without `.venv`, ask the user.
@@ -176,8 +174,7 @@ user agreed.
 - A tool that starts `python` itself (`dvc repro`, `make`) runs with
   the project venv first on `PATH`: `PATH=$PWD/.venv/bin:$PATH dvc repro ...`.
 - To add a dependency, name the exact `uv add --group <group>
-  <package>` command and the CI group, and run it after the user
-  agreed.
+  <package>` command and the CI group.
 - `uv.lock` is committed. `.envrc` holds `export VIRTUAL_ENV=.venv`
   and `layout python`.
 

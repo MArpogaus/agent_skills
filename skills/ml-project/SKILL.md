@@ -82,7 +82,8 @@ before any model code (template in `reference.md`).
 
 ## Pipeline: DVC or Snakemake
 
-DVC and Snakemake are equal choices. One project uses one of them.
+DVC is the default. Snakemake is the alternative; its Snakefile in
+`reference.md` is an unproven sketch. One project uses one of them.
 Both run each stage per target (DVC `foreach ${targets}`, Snakemake
 `expand`). Intermediate outputs are Feather files
 (`pd.read_feather`, `DataFrame.to_feather`).
@@ -222,8 +223,7 @@ A script writes each replication table between marker comments
 
 - A pre-push hook runs the replications and gates the push. Define
   the hook as `git-conventions` says ("Pre-commit hooks").
-- CI reruns the replications as a check. It uploads nothing (the CML
-  service is gone).
+- CI reruns the replications as a check. It uploads nothing.
 
 ### Configs and names
 

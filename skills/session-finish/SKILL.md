@@ -3,7 +3,7 @@ name: session-finish
 description: >
   The cleanup at the end of a working session: stop or report background
   jobs, scan each touched repo for leftovers, finish the review loop,
-  settle git state and report files, update the user's GTD agenda,
+  settle git state, update the user's GTD agenda,
   record friction, confirmed overrides and repo facts, and give a
   short final report. Run it once per session, not after each task. Use when the
   user ends the session ("finish", "wrap up", "Feierabend", "session
@@ -113,6 +113,6 @@ item:
 This skill assumes the following prerequisite skills are loaded.
 Use the `Skill` tool (opencode: `skill`) to load them before using this one:
 
-- **dev-conventions**: review loop, report files and the blocker rule.
+- **dev-conventions**: the review loop and the blocker rule.
 - **git-conventions**: commits and pushes.
 - **gtd**: safe agenda edits and capture.

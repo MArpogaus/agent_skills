@@ -94,4 +94,4 @@ runs it that way (a session-start hook may replace that step).
 This skill assumes the following prerequisite skills are loaded.
 Use the `Skill` tool (opencode: `skill`) to load them before using this one:
 
-- **dev-conventions**: placeholders, report files and `HANDOFF.md`.
+- **dev-conventions**: placeholders and `HANDOFF.md`.

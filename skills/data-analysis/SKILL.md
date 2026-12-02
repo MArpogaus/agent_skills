@@ -91,15 +91,16 @@ done.
 
 ## Model ladder
 
-- Order: null model, then one effect at a time (step, hierarchical
-  product by step, position, covariate, hurdle for zeros). All steps use
-  the same data.
+- Order: null model, then one effect at a time, simplest first. All
+  steps use the same data.
 - Per model: run, evaluate in the results notebook, decide, then write
   the next model.
-- Folds: write them next to the cleaned data (`data/clean/folds.csv`,
-  split by order). Pass the file to every cross-validation run.
+- Folds: write them next to the cleaned data (`data/clean/folds.csv`),
+  split by the unit that the model predicts. Pass the file to every
+  cross-validation run.
 - Scores: report one scale-free score, the negative log-likelihood per
-  row from the order-level joint density, plus the CRPS in the unit of
+  row from the joint density of one prediction unit, plus the CRPS in
+  the unit of
   the data. Do not report an elpd sum.
 - Compare steps on the held-out folds of the folds file.
 
