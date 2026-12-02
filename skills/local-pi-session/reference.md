@@ -24,8 +24,7 @@ while ! stopped; do
     echo "# pass $pass $unit $(date -Is)" > "$run"
     RUN="$run" timeout 1200 bash "$unit" >> "$run" 2>&1
     rc=$?; echo "exit=$rc" >> "$run"
-    # same hard failure three times in a row is THE END for the driver
-    [ $rc -gt 128 ] && { say "unit $unit killed ($rc)"; fi
+    [ $rc -gt 128 ] && say "unit $unit killed ($rc)"
     stopped && break
   done
   after=$(nfind); new=$(( ${after:-0} - ${before:-0} ))
@@ -72,7 +71,7 @@ setsid nohup bash driver.sh >> runs/driver.out 2>&1
 Run it as: `setsid nohup sh -c 'while true; do heartbeat.sh; sleep 1200; done' &`
 (`--dry` lists instead of kills: a live driver means exit 0, no restart.)
 
-## kill-loop.py - stop drivers by argv, never match yourself
+## kill-loop.py - liveness by argv, never match yourself
 
 `pkill -f` matches the calling shell's own command line. Match
 `/proc/<pid>/cmdline` instead:
@@ -148,7 +147,9 @@ sys.exit(1 if mut else 0)
 - `grep -c x f || echo 0` prints `0\n0` on no match; the next
   `$(( ))` syntax error kills the non-interactive script with no log
   line after it. Use `grep -c x f; true`.
-- `pkill -f` matches the caller; use `pkill -x` or kill-loop.py.
+- `pkill -f` matches the caller. Kill by PID from the pidfile
+  (`dev-conventions`, section 5); use `kill-loop.py --dry` only as a
+  liveness check.
 - `pgrep -f <session name>` never matches runners whose cmdline is bare
   (`pi`); PID 1 can share that name and confuses liveness checks.
 - Killing a child under a non-reaping PID 1 leaves permanent zombies —
