@@ -28,12 +28,12 @@ message.
   do not count toward the budget. No appendix unless the user asks for one.
 - Figure first. A figure frame has at most 2 lines, each at most 12
   words. A text frame has at most 3 bullets, each at most 2 lines at
-  full width. Never put more than 2 text-only frames in a row.
+  full width. Never put more than 2 text-only frames in a row. Show at
+  most 2 examples, the two with the largest contrast.
 - A title has at most 8 words, a plain statement. No marketing, no
   teasers, no punch lines.
 - Colours: theme foreground plus one accent. Plot colours follow
   `python-dev`, "Figures".
-- Show at most 2 examples, the two with the largest contrast.
 - No semicolons, arrow characters in text, one-item lists or version
   history. Show the current state only. No rhetorical bold lead-ins and
   no bold on conclusions. Field labels in an entity grid (`*Idea:*`,
@@ -84,8 +84,7 @@ stanzas, each with its trigger. Add a stanza only when a frame needs it.
 `templates/layouts.org` holds the frame layouts. Read it before you write
 a frame. Figure, table and German-text rules for the slide are in
 `reference/pitfalls.md` ("Figures for the dark 16:9 deck", "Tables",
-"Org markup"): figures at slide size, tables at text size, a legend on
-every plot.
+"Org markup").
 
 ## 3. Structure, files, citations, export
 
@@ -176,8 +175,8 @@ correct deck. Do these steps after each build.
    it. Subtract the closing frame and the References frame, then
    compare with the budget.
 3. Run `tools/contact-sheet.py <file>.pdf <dir>/sheet`, with `<dir>` a
-   directory in the agent's scratch space, and look at every page at
-   16:9 for the visual pass and the purpose check of the hard rules.
+   directory in the agent's scratch space, and look at every page
+   (visual pass and purpose check: hard rules).
    `tools/box-pages.py <file>.log` maps overfull boxes to pages.
 4. Check the semantics of each figure. Find its data source by file
    path. Check that axes, sides, labels and colours show what the text
