@@ -52,6 +52,10 @@ message.
   jargon.
 - When content does not fit, cut it or split the frame. Never shrink
   fonts, spacing or figures to make it fit.
+- Before you hand the deck back, look at every slide at 16:9 on the
+  contact sheet (section 4, step 3). Check the purpose of each slide:
+  what it shows, why the talk needs it, and that no other slide repeats
+  it.
 
 ## 1. Before writing
 
@@ -78,7 +82,10 @@ SimplePlus is not part of TeX Live. The user installs it from
 The header is bare. `templates/header-extras.org` holds the optional
 stanzas, each with its trigger. Add a stanza only when a frame needs it.
 `templates/layouts.org` holds the frame layouts. Read it before you write
-a frame.
+a frame. Figure, table and German-text rules for the slide are in
+`reference/pitfalls.md` ("Figures for the dark 16:9 deck", "Tables",
+"Org markup"): figures at slide size, tables at text size, a legend on
+every plot.
 
 ## 3. Structure, files, citations, export
 
@@ -169,7 +176,8 @@ correct deck. Do these steps after each build.
    it. Subtract the closing frame and the References frame, then
    compare with the budget.
 3. Run `tools/contact-sheet.py <file>.pdf <dir>/sheet`, with `<dir>` a
-   directory in the agent's scratch space, and look at every page.
+   directory in the agent's scratch space, and look at every page at
+   16:9 for the visual pass and the purpose check of the hard rules.
    `tools/box-pages.py <file>.log` maps overfull boxes to pages.
 4. Check the semantics of each figure. Find its data source by file
    path. Check that axes, sides, labels and colours show what the text

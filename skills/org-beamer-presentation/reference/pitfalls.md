@@ -19,6 +19,8 @@ pages too.
 - **A property drawer touches its heading.** A blank line between
   heading and `:PROPERTIES:` typesets the drawer as body text. It
   compiles, so only the page shows it.
+- **German slides: no line break before `%`.** Write `45\nbsp{}%`, not
+  `45 %`. Org exports `\nbsp{}` as a non-breaking space.
 - **Never write `\%`.** Org escapes `%` itself. A hand-escaped one
   comments out the rest of the line. In a table the next row then merges.
 - **Verbatim is `~code~` or `=verbatim=`.** Backticks export literally.
@@ -66,7 +68,9 @@ pages too.
   12.7cm for three, 12.3cm for four. In a column of width `f`, use
   `f × 13.99` instead of 13.99. An overflow shows only as
   `Overfull \hbox` in the log.
-- A table that does not fit gets fewer columns or fewer words.
+- A table that does not fit gets fewer columns or fewer words. Table
+  text is at least as large as body text. Do not shrink it with
+  `\small` or `\scriptsize`.
 
 ## Log and boxes
 
@@ -133,13 +137,16 @@ Rules for figure blocks:
   facecolors, lift dark artists, and clear each text's
   `get_bbox_patch()`.
 - **Fills** must be lighter than the `#23373B` surface.
+- **Build for the slide.** Make each figure at the size it has on the
+  slide, never at paper size and scaled down. Check it on the contact
+  sheet at 16:9.
 - **Sizes.** Full-width strip about 5.5 × 1.3 to 2.2 in. Figure beside
   text about 5.2 to 6.4 × 3.3 to 3.9 in. No text under about 6.5 pt after
   scaling.
 - **Scaling shrinks text.** A 1200pt-wide graphviz graph at `\linewidth`
   scales to 0.33, so 11pt labels become 4pt. Shorten the labels or raise
   the font size.
-- **Legends.** Place the legend as `python-dev` ("Figures") says. In
+- **Legends.** Every plot has a legend or labelled lines. Place the legend as `python-dev` ("Figures") says. In
   a per-axis loop, add the label on the first axis only. An empty
   artist such as `ax.bar([], [])` draws no key colour, so use
   `matplotlib.patches.Patch` proxies.
