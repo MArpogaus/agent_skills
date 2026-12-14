@@ -69,11 +69,17 @@ done.
 
 ## Notebook form
 
-- One numbered question per markdown cell. The next code cell answers
-  it with one clear output.
-- Keep markdown short. Do not refer to question numbers.
-- Collect the decisions (numbered E1, E2, ...) and the questions to the data owner
-  at the end.
+- A results report is a living document of decisions. Order: imports,
+  settings, helpers, data, then one `###` per decision step. Put no
+  overview table at the top.
+- A model or spec appears first in the step that introduces it
+  (formula, DAG, why).
+- Each step ends with `Decision: ... Reason: ...`. Markdown holds no
+  other result numbers or interpretation.
+- Exploration notebooks: one numbered question per markdown cell. The
+  next code cell answers it with one clear output. Keep markdown short
+  and do not refer to question numbers.
+- Put the questions to the data owner at the end.
 - Plots: one axes per cell, a fixed width constant, title, axis labels,
   legend, and counts on bars. Prefer readable classes to log axes. Use
   one helper for counted bars.
