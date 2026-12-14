@@ -41,13 +41,19 @@ writes tests, script a destructive step or write `findings.md`.
   Never switch or reset over them: use a worktree, or ask. Never drop
   a stash of the user's edits.
 - **No comments in code** (section 7).
+- **Kill only your own PIDs,** never by a name pattern: it can match
+  your own shell or another agent's process.
 
 ## 1. Design principles
 
+- **Highest standards from the start.** Refactoring is cheap while the
+  code base is small. Use the existing standard: no custom style,
+  helper or wrapper for one use. Delete unused or overcomplicated code.
 - **Research order for a new feature:**
-  1. The repo, the standard library and the platform (systemd, the
-     editor, the framework). Use the language and file formats that
-     the repo already uses.
+  1. The repo, its history and the platform (systemd, the editor,
+     the framework, the standard library). Search the history for the
+     concept (`git log -S<name>`) and read deleted docs and decisions.
+     Use the language and file formats that the repo already uses.
   2. The installed dependencies.
   3. Online: a maintained tool or library (recent releases, active
      issues). Use it when it does the job.
@@ -128,9 +134,8 @@ writes tests, script a destructive step or write `findings.md`.
   (`gtd`, "Capture from another repo"). A blocker in a repo that the
   user owns also gets a GitHub issue. Never put one in a repo file. The
   one exception is
-  `HANDOFF.md` for open work, written only when another worker
-  continues or the user asks. Never commit it: list it in
-  `.git/info/exclude`.
+  `HANDOFF.md`, the state of the session (section 5, "One topic per
+  session"). Never commit it: list it in `.git/info/exclude`.
 - **Report and plan files:** never delete one without the user's
   agreement.
 - **Findings of a review loop** go in the chat as a numbered list with
@@ -247,9 +252,17 @@ available.
      one reviewer with all views, at high effort.
    - Research and analysis code: two clean rounds of the Bugs and
      Results views end the loop.
+   - A plan: review it at design level (at most one page); one clean
+     round ends the loop.
+   - Fix by rule, not by finding: when a finding hits a rule or a
+     statement, grep every place that states it and fix all of them in
+     one commit. After a docs fix, check every pointer it adds.
+   - Mutation tests of the Coverage view cover only the round's range.
+     A surviving mutant is endangers only when it hides wrong output,
+     data loss or a security check.
 5. **Round 3 or a later round still has a breaks or endangers
-   finding:** stop and find
-   the cause (principle 12). Fix it, then start a new loop.
+   finding:** stop and find the cause (principle 12). Fix it, then
+   start a new loop.
 6. Report what changed, what was rejected and what is open.
 
 ## 5. Interactive and autonomous sessions
@@ -271,6 +284,15 @@ Autonomous:
   limits. Keep a monitor on each long job. Restart a process only after
   you checked that it is gone.
 
+Long jobs, always:
+
+- Run a job longer than the session detached on its host
+  (`systemd-run` or `tmux`), never tied to the session. Before anything
+  runs on a server, say in two lines what runs and what the user gets.
+- Give an ETA only from measured progress (rate times remaining work),
+  else say "unknown". State the severity of a finding only after you
+  verified it again.
+
 Always:
 
 - **Resume after limits.** When a session or usage limit stops the
@@ -280,10 +302,11 @@ Always:
   file issues": file issues, fix nothing. Another agent's report is
   read-only: write your findings into your own file.
 - **Delegate on purpose** (principle 8). Model and effort per spawn:
-  review views Sonnet at high effort; coding and fixes Sonnet at medium
-  effort; docs nits, tests, smoke and proof runs Haiku at low effort;
-  Opus only after Sonnet failed on the task or when the user asks.
-  Keep briefs short. Spend at most 75 % of the token budget that the
+  the choice the user made for this session (keep it in the decided
+  list), else review views Sonnet at high effort; coding and fixes
+  Sonnet at medium effort; docs nits, tests, smoke and proof runs Haiku
+  at low effort; Opus only after Sonnet failed or when the user asks.
+  Every brief follows `reference.md`, "Briefs". Spend at most 75 % of the token budget that the
   user names or a usage meter shows; with neither, ask before a long
   autonomous run. Never save tokens by skipping verification.
 - **Parallel agents own their files.** Give each its own files, scratch
@@ -292,15 +315,13 @@ Always:
 - **Budget resources together.** Count cores, processes (sandbox
   `pids.max`) and parallel subagents against one limit. Check the free
   disk space before builds.
-- **Kill only your own PIDs,** never by a name pattern: it can match
-  your own shell or another agent's process.
 - **Check where an agent runs:** a remote option can fall back to a
-  local run without notice. For cloud work, use a scheduled cloud run
-  that delivers a branch or an issue, after you checked that the GitHub
-  app can write to the repo.
-- **One topic per session** (principle 9). Hand over through the
-  agenda, or `HANDOFF.md` as section 2 allows, then ask the user to
-  start a fresh session.
+  local run without notice. Cloud workers: `reference.md`, "Cloud
+  workers".
+- **One topic per session** (principle 9). Keep `HANDOFF.md` current
+  in every working session: decided list, open points, last result. A
+  resumed or continued session reads it first and states in five lines
+  where things stand, before the user asks.
 - **"Where are we?"**: done, running, next, blocked.
 - **The user runs the job.** When the user starts or restarts a job on
   the host, say when it is safe and give the exact command or a script.

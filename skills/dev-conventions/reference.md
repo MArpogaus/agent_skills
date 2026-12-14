@@ -7,6 +7,40 @@ resumes the work. Claude Code: `ScheduleWakeup`, a cron or `/loop`.
 Outside `/loop`: a background job or `Monitor` that waits for the
 condition.
 
+## Briefs
+
+Every brief, also a coder's or a fixer's, carries:
+
+- `PRINCIPLES.md`, the hard rules of this skill and of each stack skill
+  in play (among them: the shared environment, kill only your own
+  PIDs, no stash, no AI attribution);
+- every scope item by its ID from the decided list, never "see the
+  list";
+- the model and effort the user chose for the session;
+- "Write no content without a source: no invented template, value or
+  name."
+
+## Cloud workers
+
+A cloud worker takes only a self-contained task that needs no local
+data, secrets, host access, local environment, agenda or notes.
+
+- Before the start, confirm model and environment with the user, and
+  check that the GitHub app can write to the repo.
+- The setup clones the skills (`MArpogaus/agent_skills`) to `~/.agents`,
+  sets the user's git identity and installs the repo's pre-commit hooks.
+- The brief follows "Briefs" and adds the goal, base commit, done
+  criterion, the overrides that apply, "smoke run only, unless the user
+  asked for a full repro" and "at most three review rounds, then hand
+  back". Its text passes Vale, so copied lines do too.
+- The worker pushes `cloud/<topic>` and opens a draft PR against `dev`
+  with the sections "Friction" and "Blocker". It never writes to `dev`,
+  `main`, the agenda or memory.
+- At the start the agenda inbox gets `* TODO <project>: Cloud-PR prüfen
+  :followup:`. The local session checks the PR body for AI attribution,
+  moves friction and blockers to `<friction log>` and the inbox, and
+  runs the review loop before the merge.
+
 ## Reviewer brief
 
 For the Simplicity view, add: "A report without a concrete deletion
@@ -30,9 +64,7 @@ find nothing that matters, answer "clean".
 
 - The brief contains no findings of yours, no session history and no
   memory of yours.
-- It carries `PRINCIPLES.md`, this skill's hard rules and the hard
-  rules of each stack skill loaded for the range. For the Coverage
-  view it also carries `<overrides note>` and, quoted, the user's
+- It follows "Briefs". For the Coverage view it also carries `<overrides note>` and, quoted, the user's
   messages that the range implements.
 - From round 2 on, it carries the decided-list file (`SKILL.md`,
   section 4.2, step 3).
@@ -64,6 +96,8 @@ find nothing that matters, answer "clean".
 ## Tests and reviews
 
 - An assert states the contract, not a value that agrees today.
+- Run test and mutation scripts with `python3 -B`: a stale `.pyc` with
+  the same size and second as the mutated source hides the mutation.
 - New code gets a resume test and a failure test before the review.
 - A cleanup proves its effect on the guards (a set-up checkout still
   reads clean), else a guard can start to block every run.
