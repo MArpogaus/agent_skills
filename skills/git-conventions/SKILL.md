@@ -84,16 +84,17 @@ abort a cherry-pick or run `cz bump` ("Pitfalls").
 
 ## History is append-only once pushed
 
-Never rewrite a pushed commit: no `rebase`, `commit --amend`, `reset
---hard` or force-push over it, even on your own branch. The one
-exception is a rebase of the user's `dev-<owner>` onto `main` when the
-user asks for it. Correct a pushed mistake with a new commit
-(`git revert`, or a `fix:` commit on top). Before the first push, clean
+Never rewrite a pushed commit on your own: no `rebase`, `commit
+--amend`, `reset --hard` or force-push over it, even on your own
+branch. Only when the user asks: a rebase of the user's `dev-<owner>`
+onto `main`, or the rewrite in [reference.md](reference.md), "Rewrite
+`main` to the flow" (its conditions and backup). Correct a pushed
+mistake with a new commit (`git revert`, or a `fix:` commit on top).
+Before the first push, clean
 up local commits with `commit --amend`, or with `commit --fixup` plus
 `GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash <base>`. `<base>` is
 `@{u}` when the branch has an upstream, else the last pushed commit or
-`--root`. For the conditions and the backup of a rewrite,
-read [reference.md](reference.md), "Rewrite `main` to the flow".
+`--root`.
 
 ## Commit workflow (plan-first)
 
