@@ -11,12 +11,12 @@ condition.
 
 Every brief, also a coder's or a fixer's, carries:
 
-- `PRINCIPLES.md`, the hard rules of this skill and of each stack skill
-  in play (among them: the shared environment, kill only your own
-  PIDs, no stash, no AI attribution);
-- every scope item by its ID from the decided list, never "see the
-  list";
-- the model and effort the user chose for the session;
+- `PRINCIPLES.md` and the hard rules of this skill and of each stack
+  skill in play. Among them: the shared environment, kill only your
+  own PIDs, no stash, no AI attribution.
+- Every scope item by its ID from the decided list, never "see the
+  list".
+- The model and effort the user chose for the session.
 - "Write no content without a source: no invented template, value or
   name."
 
@@ -27,12 +27,16 @@ data, secrets, host access, local environment, agenda or notes.
 
 - Before the start, confirm model and environment with the user, and
   check that the GitHub app can write to the repo.
-- The setup clones the skills (`MArpogaus/agent_skills`) to `~/.agents`,
-  sets the user's git identity and installs the repo's pre-commit hooks.
+- The setup clones `MArpogaus/agent_skills` to `~/.agents` (branch
+  `dev` until the skills are on `main`). It sets the user's git
+  identity and installs the repo's pre-commit hooks.
 - The brief follows "Briefs" and adds the goal, base commit, done
-  criterion, the overrides that apply, "smoke run only, unless the user
-  asked for a full repro" and "at most three review rounds, then hand
-  back". Its text passes Vale, so copied lines do too.
+  criterion and the overrides that apply. It tells the worker to read
+  `PRINCIPLES.md` and the skills the task needs.
+- The brief also says: "Smoke run only, unless the user asked for a
+  full repro. At most three review rounds, then hand back."
+- Brief text and commit bodies pass Vale (`git-conventions`,
+  `reference.md`, "Pitfalls").
 - The worker pushes `cloud/<topic>` and opens a draft PR against `dev`
   with the sections "Friction" and "Blocker". It never writes to `dev`,
   `main`, the agenda or memory.

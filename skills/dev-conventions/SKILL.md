@@ -47,8 +47,8 @@ writes tests, script a destructive step or write `findings.md`.
 ## 1. Design principles
 
 - **Highest standards from the start.** Refactoring is cheap while the
-  code base is small. Use the existing standard: no custom style,
-  helper or wrapper for one use. Delete unused or overcomplicated code.
+  code base is small. Use the existing standard, and delete unused or
+  overcomplicated code.
 - **Research order for a new feature:**
   1. The repo, its history and the platform (systemd, the editor,
      the framework, the standard library). Search the history for the
@@ -231,7 +231,8 @@ available.
 ### 4.2 Rounds
 
 1. Spawn the views that apply.
-2. Verify each finding yourself. Then act by severity:
+2. Verify each finding yourself before you state its severity. Then
+   act by severity:
    - **breaks**, **endangers**: fix.
    - **simplifies**: apply once. Ask when it changes behaviour that
      the user asked for.
@@ -284,30 +285,25 @@ Autonomous:
   limits. Keep a monitor on each long job. Restart a process only after
   you checked that it is gone.
 
-Long jobs, always:
-
-- Run a job longer than the session detached on its host
-  (`systemd-run` or `tmux`), never tied to the session. Before anything
-  runs on a server, say in two lines what runs and what the user gets.
-- Give an ETA only from measured progress (rate times remaining work),
-  else say "unknown". State the severity of a finding only after you
-  verified it again.
-
 Always:
 
 - **Resume after limits.** When a session or usage limit stops the
   work, resume once it resets, without a prompt. Relaunch failed
   subagents with the same brief.
+- **Long jobs.** Run a job longer than the session detached on its
+  host (`systemd-run` or `tmux`). Before anything runs on a server, say
+  in two lines what runs and what the user gets. Give an ETA only from
+  measured progress (rate times remaining work), else say "unknown".
 - **Other agents.** "Another agent works on X": do not touch X. "Just
   file issues": file issues, fix nothing. Another agent's report is
   read-only: write your findings into your own file.
 - **Delegate on purpose** (principle 8). Model and effort per spawn:
   the choice the user made for this session (keep it in the decided
-  list), else review views Sonnet at high effort; coding and fixes
-  Sonnet at medium effort; docs nits, tests, smoke and proof runs Haiku
-  at low effort; Opus only after Sonnet failed or when the user asks.
-  Every brief follows `reference.md`, "Briefs". Spend at most 75 % of the token budget that the
-  user names or a usage meter shows; with neither, ask before a long
+  list). Without one: review views Sonnet at high effort; coding and
+  fixes Sonnet at medium effort; docs nits, tests, smoke and proof runs
+  Haiku at low effort. Opus only after Sonnet failed or when the user
+  asks. Every brief follows `reference.md`, "Briefs". Spend at most
+  75 % of the token budget that the user names or a usage meter shows; with neither, ask before a long
   autonomous run. Never save tokens by skipping verification.
 - **Parallel agents own their files.** Give each its own files, scratch
   folder and build directory; the brief names what it must not touch.
@@ -318,10 +314,11 @@ Always:
 - **Check where an agent runs:** a remote option can fall back to a
   local run without notice. Cloud workers: `reference.md`, "Cloud
   workers".
-- **One topic per session** (principle 9). Keep `HANDOFF.md` current
-  in every working session: decided list, open points, last result. A
-  resumed or continued session reads it first and states in five lines
-  where things stand, before the user asks.
+- **One topic per session** (principle 9).
+- **Keep `HANDOFF.md` current** in every working session: the path of
+  the decided-list file, open points, last result. A resumed or
+  continued session reads it first and states in five lines where
+  things stand, before the user asks.
 - **"Where are we?"**: done, running, next, blocked.
 - **The user runs the job.** When the user starts or restarts a job on
   the host, say when it is safe and give the exact command or a script.
