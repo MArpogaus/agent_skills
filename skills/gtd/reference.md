@@ -11,13 +11,13 @@ The user answers each proposal with one of these words:
 - `ok, Fr`: apply it with the date changed to that weekday.
 - A correction in plain words: apply the corrected proposal.
 - `kill`: set the item `KILL`.
-- `wait <who>`: set the item `WAIT` for that person, with the check
-  date that you propose in the same step.
+- `wait <who>`: set the item `WAIT` for that person, with the date of
+  the proposal as the check date.
 - `weiter`: skip the item. It stays in the inbox.
 - `rest ok`: take all remaining proposals as they stand.
 
-A proposal names target, keyword and date. Examples: `emacs, TODO` and
-`Misc Work, TODO, Fr 4.12.`
+A proposal names target, keyword, date and effort. Examples:
+`emacs, TODO, 30 min` and `Misc Work, TODO, Fr 4.12., 5 min`.
 
 ## Effort
 

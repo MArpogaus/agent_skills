@@ -18,7 +18,8 @@ metadata: {stack: org, requires: [dev-conventions, git-conventions, knowledge-ma
 The agenda is a git repository of Org files at `<agenda repo>`. Its
 `AGENTS.md` holds the data model: the files, the heading template, the
 keywords, the sort order, the day frame and the Org bookkeeping. This
-skill holds the procedures.
+skill holds the procedures. Read `reference.md` before a day review, a
+triage or a retro.
 
 Notes live in the Denote silos under `<notes dir>` (the silos its
 `AGENTS.md` names). This skill gives permission to commit on the agenda
@@ -95,8 +96,8 @@ when the agenda session starts.
    the tasks that have a time. When a `WAIT` reaches its check date,
    offer the follow-up draft.
 5. Report short: the warnings of step 3 first, then the inbox (count
-   and the items that need a decision today), then one bullet per project or topic with what is
-   due, scheduled or asked for by mail. No detail the user did not ask
+   and the items that need a decision today), then one bullet per
+   project or topic with what is due, scheduled or asked for by mail. No detail the user did not ask
    for. When the session-start budget check printed a warning, offer to
    hold the reflection round today.
 6. Work the inbox first, unless something more urgent is due. Then go
