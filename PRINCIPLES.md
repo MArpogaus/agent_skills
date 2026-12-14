@@ -52,8 +52,8 @@ defaults. When two of them conflict, say so in one line.
     rules. A session-start check warns about too many, too old or
     conflicting overrides.
 11. **Short and unambiguous.** As short as possible, as complete as
-    necessary. One meaning per rule. The result comes first. Chat is in
-    English.
+    necessary. One meaning per rule. The result comes first. Chat and
+    notification posts are in English.
 12. **Converge, then stop.** Fix the scope before you polish. A loop
     ends after two clean rounds in a row. When round 3 or a later round
     still has a breaks or endangers finding, stop and find the cause:
