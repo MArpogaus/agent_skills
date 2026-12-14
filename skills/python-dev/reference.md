@@ -132,6 +132,13 @@ extra:
     provider: mike
 ```
 
+## Worktrees
+
+The editable install in `.venv` points to the main checkout. Run
+`PYTHONPATH=src <repo>/.venv/bin/python` in a worktree. Print the code
+you import first, for example
+`python -c 'import <pkg>; print(<pkg>.__file__)'`.
+
 ## Pitfalls
 
 - **Run scripts name their interpreter.** After a dependency bump,

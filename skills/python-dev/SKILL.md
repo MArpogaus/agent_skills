@@ -1,13 +1,11 @@
 ---
 name: python-dev
 description: >
-  Python project conventions: skeleton-based setup, setuptools with
-  one version source, uv in the one shared `.venv`,
-  NumPy docstrings, pytest-xdist, CI matrix, MkDocs + mkdocstrings +
-  mike docs, commitizen, README.org and matplotlib figures. Use in
-  any repo with `pyproject.toml` or Python sources, before editing
-  Python code, tests, docs, CI or uv settings, or to port a change
-  to the skeleton.
+  Python project conventions: skeleton setup, setuptools with one
+  version source, uv in the shared `.venv`, NumPy docstrings,
+  pytest-xdist, CI, MkDocs docs, README.org and figures. Use in any
+  repo with `pyproject.toml` or Python sources, before editing code,
+  tests, docs, CI or uv settings, or to port a change to the skeleton.
 license: MIT
 compatibility: claude-code opencode
 metadata: {stack: python, requires: [dev-conventions, git-conventions]}
@@ -166,19 +164,20 @@ change `.venv` or the lock file.
 
 - Run code and tests with `uv run --no-sync` or `.venv/bin/python`.
   Without `.venv`, ask the user.
-- In a git worktree, the editable install in `.venv` points to the
-  main checkout. Run `PYTHONPATH=src <repo>/.venv/bin/python` there.
-  Print the code you import first, for example
-  `python -c 'import <pkg>; print(<pkg>.__file__)'`. Create no venv
-  per worktree.
+- In a git worktree, create no venv. Use the main checkout's `.venv`
+  (reference.md, "Worktrees").
+- uv installs the project's Python into the repo with
+  `UV_PYTHON_INSTALL_DIR=$PWD/.python`. Git ignores `.python`, and
+  `.python-version` pins the version. Set the variable in `.envrc` and
+  in the setup script, so `.venv` runs for the user and the agent alike.
 - A tool that starts `python` itself (`dvc repro`, `make`) runs with
   the project venv first on `PATH`: `PATH=$PWD/.venv/bin:$PATH dvc repro ...`.
 - To add a dependency, name the exact `uv add` command for the section
   the project uses (`--optional <extra>` or `--group <group>`) and the
   CI extra or group. The lead runs it after the user agreed. Until
   then, run no code that needs the new package.
-- `uv.lock` is committed. `.envrc` holds `export VIRTUAL_ENV=.venv`
-  and `layout python`.
+- `uv.lock` is committed. `.envrc` holds `export VIRTUAL_ENV=.venv`,
+  the `UV_PYTHON_INSTALL_DIR` export and `layout python`.
 
 ## Docstrings
 
