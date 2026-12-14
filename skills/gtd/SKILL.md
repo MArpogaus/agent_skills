@@ -35,8 +35,6 @@ repo's `main`.
 - Ask before you set `DONE` or `KILL` and before you delete text. "X is
   done" from the user is the consent. Do not ask again. Autonomous:
   skip the edit and list the item under "Open" in the final report.
-- Read `reference.md` (beside this file) for answer words, effort
-  values, the gtd-check output and the working-time steps.
 - Archiving (section 5) is a move and needs no question.
 - The agenda session plans, records and does small admin. It starts
   no other session (user-level instructions, "Focus").
@@ -78,6 +76,8 @@ Autonomous: when `<agenda repo>` is missing or read-only, or
 do not edit it. List the item under "Open" in the final report, and
 in the GitHub issue when `dev-conventions` section 2 allows one.
 
+Keep the details in the issue. The inbox item is a pointer.
+
 ## 2. Day review ("Tagesreview")
 
 The agent shell sends "Tagesreview nach AGENTS.md." as its first message
@@ -87,19 +87,18 @@ when the agenda session starts.
    not, say so in one line and go on without mail and calendar.
 2. Read the last journal entry, especially its field for tomorrow.
 3. Run `python3 -B -I <agenda repo>/tools/gtd-check.py <agenda repo>
-   <German date of today>` (details: `reference.md`, "gtd-check").
-   Report its warnings first.
+   <YYYY-MM-DD of today>` (`reference.md`, "gtd-check").
 4. Read the calendar for today and the next 14 days. Read the mail
    since the date of the last journal entry. Use the connector, read
    only. Read `gtd.org`: what is scheduled or due today and in the next
    14 days, and the `NEXT` and `WAIT` items. Compare the calendar with
    the tasks that have a time. When a `WAIT` reaches its check date,
    offer the follow-up draft.
-5. Report short: the inbox first (count and the items that need a
-   decision today), then one bullet per project or topic with what is
+5. Report short: the warnings of step 3 first, then the inbox (count
+   and the items that need a decision today), then one bullet per project or topic with what is
    due, scheduled or asked for by mail. No detail the user did not ask
-   for. When the session-start budget check printed OVER, offer to hold
-   the reflection round today.
+   for. When the session-start budget check printed a warning, offer to
+   hold the reflection round today.
 6. Work the inbox first, unless something more urgent is due. Then go
    through the review one project at a time, each with a first action.
 7. Propose the main thing, the small things and the admin block
@@ -113,11 +112,11 @@ when the agenda session starts.
 2. Go through the items one at a time. Show the title, the core of its
    note and any existing task on the same point. Check `gtd.org`
    first. On a duplicate, append to the existing task.
-3. Make exactly one proposal with target, keyword and date. Name the
-   effort and write it as `:Effort:`.
-4. The agent does a task of at most 5 minutes itself, at once. The
-   user's own small tasks form the admin block list after the day
-   review.
+3. Make exactly one proposal with target, keyword, date and effort
+   (`:Effort:`). Answer words and effort values: `reference.md`.
+4. When the agent can do a task of at most 5 minutes itself (a draft,
+   a note, a reschedule, a close), propose that. The user's own small
+   tasks form the admin block list after the day review.
 5. Only ask. Apply nothing until every item has an answer. Then sort
    all items in one go and commit.
 
@@ -139,13 +138,9 @@ when the agenda session starts.
    fields `AGENTS.md` names, one line each. They cover what is done,
    what went well, what went badly, decisions and tomorrow. The field
    for tomorrow starts with the main thing of the next day.
-5. Write the working time of the day as properties of the same heading.
-   Propose `ZEIT` from the first to the last work activity, minus the
-   legal break. Ask once to confirm or correct it, then set `QUELLE` to
-   `bestätigt`. Convert transcript times from UTC to Europe/Berlin
-   before you name a time. Then update the two tables at the top of
-   `journal.org`. Steps and batch command: `reference.md`, "Working
-   time" and "Update the journal tables".
+5. Write the working time of the day as properties of the same
+   heading and update the tables in `journal.org` (`reference.md`,
+   "Working time" and "Update the journal tables").
 6. Commit.
 
 ## 5. Weekly review ("Wochenreview")

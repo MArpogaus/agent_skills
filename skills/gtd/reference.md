@@ -11,7 +11,8 @@ The user answers each proposal with one of these words:
 - `ok, Fr`: apply it with the date changed to that weekday.
 - A correction in plain words: apply the corrected proposal.
 - `kill`: set the item `KILL`.
-- `wait <who>`: set the item `WAIT` for that person.
+- `wait <who>`: set the item `WAIT` for that person, with the check
+  date that you propose in the same step.
 - `weiter`: skip the item. It stays in the inbox.
 - `rest ok`: take all remaining proposals as they stand.
 
@@ -20,8 +21,7 @@ A proposal names target, keyword and date. Examples: `emacs, TODO` and
 
 ## Effort
 
-Name the effort in each proposal and write it as the `:Effort:`
-property:
+Values of the `:Effort:` property:
 
 | Effort | `:Effort:` |
 |--------|------------|
@@ -30,20 +30,15 @@ property:
 | 2 h    | `2:00`     |
 | 1 day  | `8:00`     |
 
-## The 5-minute rule
-
-Tasks that the agent does at once: a draft, a note, a reschedule,
-closing an item.
-
 ## gtd-check
 
 Command, run in the day review:
 
-`python3 -B -I <agenda repo>/tools/gtd-check.py <agenda repo> <German date of today>`
+`python3 -B -I <agenda repo>/tools/gtd-check.py <agenda repo> <YYYY-MM-DD of today>`
 
 The script warns about: overdue tasks, old undated `TODO` items, `WAIT`
 without a check date, projects without `NEXT`, deadlines in the next 14
-days, and full days. Report the warnings before anything else.
+days, and full days.
 
 ## Working time
 
@@ -62,9 +57,9 @@ the weekly review reads (`ARBEIT`, `SALDO`).
 
 ## Update the journal tables
 
-The two tables at the top of `journal.org` update in batch mode with
-`<test rig>/env/bin/emacs --batch`. Run in this order:
+The two tables at the top of `journal.org` update in batch mode. Run
+in `<agenda repo>`:
 
-1. `org-update-all-dblocks`.
-2. `org-babel-execute-src-block` on the block `arbeitskalender`, with
-   `org-confirm-babel-evaluate` set to nil.
+```sh
+<test rig>/env/bin/emacs --batch journal.org --eval '(progn (require (quote org)) (org-mode) (org-update-all-dblocks) (org-babel-goto-named-src-block "arbeitskalender") (let ((org-confirm-babel-evaluate nil)) (org-babel-execute-src-block)) (save-buffer))'
+```
