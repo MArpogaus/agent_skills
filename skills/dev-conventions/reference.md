@@ -32,7 +32,7 @@ data, secrets, host access, local environment, agenda or notes.
   identity and installs the repo's pre-commit hooks.
 - The brief follows "Briefs" and adds the goal, base commit, done
   criterion and the overrides that apply. It tells the worker to read
-  `PRINCIPLES.md` and the skills the task needs.
+  the skills the task needs.
 - The brief also says: "Smoke run only, unless the user asked for a
   full repro. At most three review rounds, then hand back."
 - Brief text and commit bodies pass Vale (`git-conventions`,
@@ -68,8 +68,9 @@ find nothing that matters, answer "clean".
 
 - The brief contains no findings of yours, no session history and no
   memory of yours.
-- It follows "Briefs". For the Coverage view it also carries `<overrides note>` and, quoted, the user's
-  messages that the range implements.
+- It follows "Briefs". For the Coverage view it also carries
+  `<overrides note>` and, quoted, the user's messages that the range
+  implements.
 - From round 2 on, it carries the decided-list file (`SKILL.md`,
   section 4.2, step 3).
 - Write each file that the brief names before you spawn the agent.

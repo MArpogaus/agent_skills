@@ -134,8 +134,8 @@ writes tests, script a destructive step or write `findings.md`.
   (`gtd`, "Capture from another repo"). A blocker in a repo that the
   user owns also gets a GitHub issue. Never put one in a repo file. The
   one exception is
-  `HANDOFF.md`, the state of the session (section 5, "One topic per
-  session"). Never commit it: list it in `.git/info/exclude`.
+  `HANDOFF.md`, the state of the session (section 5, "Keep
+  `HANDOFF.md` current"). Never commit it: list it in `.git/info/exclude`.
 - **Report and plan files:** never delete one without the user's
   agreement.
 - **Findings of a review loop** go in the chat as a numbered list with
@@ -303,8 +303,8 @@ Always:
   fixes Sonnet at medium effort; docs nits, tests, smoke and proof runs
   Haiku at low effort. Opus only after Sonnet failed or when the user
   asks. Every brief follows `reference.md`, "Briefs". Spend at most
-  75 % of the token budget that the user names or a usage meter shows; with neither, ask before a long
-  autonomous run. Never save tokens by skipping verification.
+  75 % of the token budget that the user names or a usage meter shows;
+  with neither, ask before a long autonomous run. Never save tokens by skipping verification.
 - **Parallel agents own their files.** Give each its own files, scratch
   folder and build directory; the brief names what it must not touch.
   Agents delete their build directories at the end.
