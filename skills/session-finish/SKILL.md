@@ -67,8 +67,8 @@ when reviews are off.
 - Commit everything that belongs in history, as `git-conventions`
   requires. Report unpushed commits with the command in
   `dev-conventions`, "Hard rules".
-- Bring `HANDOFF.md` up to date: decided list, open points, last
-  result (`dev-conventions`, section 5). Delete it when nothing is open.
+- Bring `HANDOFF.md` up to date (`dev-conventions`, section 5). Delete
+  it when nothing is open.
 
 ## 5. Agenda
 
