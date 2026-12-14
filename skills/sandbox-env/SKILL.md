@@ -56,6 +56,7 @@ Use the first row that fits.
 | A Python CLI tool | `uv tool install` |
 | A Python library for a one-off script | a uv venv in the agent's home |
 | A compiler, a language runtime, native libraries, or a non-Python CLI | micromamba with conda-forge |
+| A tool of a project with a rig flake (`tools/rig/flake.nix`) | nix via nix-portable (below) |
 | A package only nix has, and nix is present | nix |
 | A tool that no package manager has | a downloaded release binary |
 
@@ -88,6 +89,15 @@ Use the first row that fits.
   exists.
 - One command: `nix shell nixpkgs#<pkg> -c <command>`. A tool for
   more than one session: `nix profile add nixpkgs#<pkg>`.
+
+### nix-portable (project with a rig flake)
+
+- The installer for the project's tools is nix via nix-portable
+  (`~/.local/bin/nix-portable`, store in `~/.nix-portable`). Never
+  install them with micromamba, dnf or hand-extracted RPMs.
+- `flake.lock` holds the pins. Run `nix flake update` only after the
+  user agreed.
+- After one online build, run offline with `--offline`.
 
 ### Downloaded binary or tarball
 
