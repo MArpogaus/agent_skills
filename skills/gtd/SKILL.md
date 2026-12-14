@@ -1,14 +1,12 @@
 ---
 name: gtd
 description: >
-  The user's GTD routine in the Org agenda at `<agenda repo>`: capture
-  ("gtd: ..." and "<project>: ..."), the day review ("Tagesreview"),
-  inbox triage one project at a time, the retro with its journal entry,
-  the weekly review with the reflection round, the main thing of the
-  day, mail drafts and meeting notes, and how an agent in another repo
-  records a blocker or follow-up there. Use when the
-  session runs in the agenda workspace or must leave a task for the
-  user. Use when the user says "gtd",
+  The user's GTD routine in the Org agenda at `<agenda repo>`: capture,
+  the day review ("Tagesreview"), inbox triage one item at a time, the
+  retro with journal and working time, the weekly review, mail drafts,
+  meeting notes, and how an agent in another repo records a blocker or
+  follow-up. Use when the session runs in the agenda workspace or must
+  leave a task for the user, or when the user says "gtd",
   "Tagesreview", "Retro", "Wochenreview" or "inbox".
 license: MIT
 compatibility: claude-code opencode
@@ -37,6 +35,8 @@ repo's `main`.
 - Ask before you set `DONE` or `KILL` and before you delete text. "X is
   done" from the user is the consent. Do not ask again. Autonomous:
   skip the edit and list the item under "Open" in the final report.
+- Read `reference.md` (beside this file) for answer words, effort
+  values, the gtd-check output and the working-time steps.
 - Archiving (section 5) is a move and needs no question.
 - The agenda session plans, records and does small admin. It starts
   no other session (user-level instructions, "Focus").
@@ -75,11 +75,8 @@ by appending. It never edits `gtd.org`.
 
 Autonomous: when `<agenda repo>` is missing or read-only, or
 `inbox.org` has changes you did not make that delete or change lines,
-do not edit it. List the item under
-"Open" in the final report, and in the GitHub issue when
-`dev-conventions` section 2 allows one.
-
-Keep the details in the issue. The inbox item is a pointer.
+do not edit it. List the item under "Open" in the final report, and
+in the GitHub issue when `dev-conventions` section 2 allows one.
 
 ## 2. Day review ("Tagesreview")
 
@@ -89,28 +86,40 @@ when the agenda session starts.
 1. Check that the mail and calendar connector answers. When it does
    not, say so in one line and go on without mail and calendar.
 2. Read the last journal entry, especially its field for tomorrow.
-3. Read the calendar for today and the next 14 days. Read the mail
+3. Run `python3 -B -I <agenda repo>/tools/gtd-check.py <agenda repo>
+   <German date of today>` (details: `reference.md`, "gtd-check").
+   Report its warnings first.
+4. Read the calendar for today and the next 14 days. Read the mail
    since the date of the last journal entry. Use the connector, read
    only. Read `gtd.org`: what is scheduled or due today and in the next
-   14 days, and the `NEXT` and `WAIT` items.
-4. Report short: the inbox first (count and the items that need a
+   14 days, and the `NEXT` and `WAIT` items. Compare the calendar with
+   the tasks that have a time. When a `WAIT` reaches its check date,
+   offer the follow-up draft.
+5. Report short: the inbox first (count and the items that need a
    decision today), then one bullet per project or topic with what is
    due, scheduled or asked for by mail. No detail the user did not ask
-   for.
-5. Work the inbox first, unless something more urgent is due. Then go
+   for. When the session-start budget check printed OVER, offer to hold
+   the reflection round today.
+6. Work the inbox first, unless something more urgent is due. Then go
    through the review one project at a time, each with a first action.
-6. Propose the main thing, the small things and the admin block
+7. Propose the main thing, the small things and the admin block
    (user-level instructions, "Focus"). When the user agrees, the main
    thing goes first in every later "what's next".
 
 ## 3. Inbox triage
 
-Group the inbox items by the `<project>:` prefix in the title. Items
-without one come last. Go through the groups one project at a time.
-For each project, show a table of its items with one proposal beside
-each. A proposal is one of: move to the project, single task, `WAIT`,
-`KILL`, or a note in the Denote silo. Wait for the user's decision,
-apply it, commit, then go to the next project.
+1. Start with a one-line overview of the groups, by the `<project>:`
+   prefix in the title. Items without one come last.
+2. Go through the items one at a time. Show the title, the core of its
+   note and any existing task on the same point. Check `gtd.org`
+   first. On a duplicate, append to the existing task.
+3. Make exactly one proposal with target, keyword and date. Name the
+   effort and write it as `:Effort:`.
+4. The agent does a task of at most 5 minutes itself, at once. The
+   user's own small tasks form the admin block list after the day
+   review.
+5. Only ask. Apply nothing until every item has an answer. Then sort
+   all items in one go and commit.
 
 ## 4. Retro ("Retro")
 
@@ -130,7 +139,14 @@ apply it, commit, then go to the next project.
    fields `AGENTS.md` names, one line each. They cover what is done,
    what went well, what went badly, decisions and tomorrow. The field
    for tomorrow starts with the main thing of the next day.
-5. Commit.
+5. Write the working time of the day as properties of the same heading.
+   Propose `ZEIT` from the first to the last work activity, minus the
+   legal break. Ask once to confirm or correct it, then set `QUELLE` to
+   `bestätigt`. Convert transcript times from UTC to Europe/Berlin
+   before you name a time. Then update the two tables at the top of
+   `journal.org`. Steps and batch command: `reference.md`, "Working
+   time" and "Update the journal tables".
+6. Commit.
 
 ## 5. Weekly review ("Wochenreview")
 
@@ -138,12 +154,18 @@ apply it, commit, then go to the next project.
    ruht seit DATUM." under `Notes` is resting, not stuck.
 2. List the tasks whose `WAIT` entry names a date more than 14 days
    ago.
-3. List deadlines in the next 14 days.
-4. Move `DONE` and `KILL` entries to the archive file beside their
+3. Run the check of section 2 step 3. Decide each finding with the
+   user: schedule, kill or rest. It also lists the deadlines in the
+   next 14 days.
+4. Report the sums of `ARBEIT` and `SALDO` of the week and the running
+   `SALDO` of the year, from the journal properties.
+5. Move `DONE` and `KILL` entries to the archive file beside their
    file, whole subtrees only.
-5. Pick with the user at most one side project for the week, with a
+6. Pick with the user at most one side project for the week, with a
    fixed time window. The others rest. Commit.
-6. Run the reflection round (`knowledge-management`, section 2).
+7. Check that the reflection round took place this week. It has its
+   own slot, Thursday 15:00 (`knowledge-management`, section 2). Do
+   not run it here.
 
 ## 6. Mail, meetings and dates
 
@@ -165,5 +187,5 @@ Use the `Skill` tool (opencode: `skill`) to load them before using this one:
 
 - **dev-conventions**: asking and acting, blockers, autonomous
   sessions.
-- **knowledge-management**: the reflection round.
+- **knowledge-management**: the slot of the reflection round.
 - **git-conventions**: commit messages and the attribution rule.
