@@ -167,9 +167,9 @@ change `.venv` or the lock file.
 - In a git worktree, create no venv. Use the main checkout's `.venv`
   (reference.md, "Worktrees").
 - uv installs the project's Python into the repo with
-  `UV_PYTHON_INSTALL_DIR=$PWD/.python`. Git ignores `.python`, and
-  `.python-version` pins the version, so `.venv` runs for the user and
-  the agent alike.
+  `UV_PYTHON_INSTALL_DIR=$PWD/.python`, exported in `.envrc` and in the
+  agent's shell, so `.venv` runs for the user and the agent alike. Git
+  ignores `.python`, and `.python-version` pins the version.
 - A tool that starts `python` itself (`dvc repro`, `make`) runs with
   the project venv first on `PATH`: `PATH=$PWD/.venv/bin:$PATH dvc repro ...`.
 - To add a dependency, name the exact `uv add` command for the section
