@@ -11,8 +11,9 @@ The user answers each proposal with one of these words:
 - `ok, Fr`: apply it with the date changed to that weekday.
 - A correction in plain words: apply the corrected proposal.
 - `kill`: set the item `KILL`.
-- `wait <who>`: set the item `WAIT` for that person, with the date of
-  the proposal as the check date.
+- `wait <who>`: set the item `WAIT` for that person. Its check date
+  (`SCHEDULED`) is the day the user adds (`wait <who>, Fr`), else the
+  date of the proposal. With neither, ask for it before you apply.
 - `weiter`: skip the item. It stays in the inbox.
 - `rest ok`: take all remaining proposals as they stand.
 
@@ -34,7 +35,7 @@ Values of the `:Effort:` property:
 
 Command, run in the day review:
 
-`python3 -B -I <agenda repo>/tools/gtd-check.py <agenda repo> <YYYY-MM-DD of today>`
+`python3 -B -I <agenda repo>/tools/gtd-check.py <agenda repo> <today in Europe/Berlin, YYYY-MM-DD>`
 
 The script warns about: overdue tasks, old undated `TODO` items, `WAIT`
 without a check date, projects without `NEXT`, deadlines in the next 14

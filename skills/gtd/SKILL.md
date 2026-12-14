@@ -88,7 +88,7 @@ when the agenda session starts.
    not, say so in one line and go on without mail and calendar.
 2. Read the last journal entry, especially its field for tomorrow.
 3. Run `python3 -B -I <agenda repo>/tools/gtd-check.py <agenda repo>
-   <YYYY-MM-DD of today>` (`reference.md`, "gtd-check").
+   <today in Europe/Berlin, YYYY-MM-DD>` (`reference.md`, "gtd-check").
 4. Read the calendar for today and the next 14 days. Read the mail
    since the date of the last journal entry. Use the connector, read
    only. Read `gtd.org`: what is scheduled or due today and in the next
