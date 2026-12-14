@@ -39,9 +39,12 @@ abort a cherry-pick or run `cz bump` ("Pitfalls").
   formatting hooks rewrite those edits. Then run the full local check
   of the project, not a subset (for example plain `make`). After the
   push, read the CI result with `gh run list` and `gh run view`.
-- **Stage paths by name.** Do not use `git commit -a`, a blind
-  `git add -A` or `git add -p`. The first two pick up the user's own
-  uncommitted edits. `git add -p` needs interactive input.
+- **Commit by path.** Do not use `git commit -a`, a blind `git add -A`
+  or `git add -p`. The first two pick up the user's own uncommitted
+  edits. `git add -p` needs interactive input. Stage the paths by name.
+  Before each commit, run `pre-commit run --files <paths>` on those
+  paths. Then run `git status` and look for staged changes that you did
+  not mean. Unstage them, or commit with `git commit -- <paths>`.
 - **Rewrite pushed history only when the user asks** (section "History
   is append-only once pushed").
 - **Never replace a pushed tag.** If one was replaced, cancel the
@@ -60,11 +63,8 @@ abort a cherry-pick or run `cz bump` ("Pitfalls").
   [reference.md](reference.md), "Rare cases for agents".
 - **SSH to GitHub fails in the sandbox.** Run `gh auth setup-git` once
   and use an `https://github.com/...` remote URL.
-- **Worktrees.** Before the first worktree of a session, run
-  `git fetch` and compare with upstream. Fast-forward, or stop. Use no
-  `git stash` in a repo with worktrees, because all worktrees share
-  the stash. To prove a test red, reverse-apply the fix from a patch
-  file (`git apply -R`).
+- **Worktrees:** see [reference.md](reference.md), "Rare cases for
+  agents". Use no `git stash` in a repo with worktrees.
 - **Other agents can work in the same repo.** Run `git status -sb`
   before each commit. Stop and tell the user when HEAD is detached or
   a rebase or rewrite is in progress.
@@ -87,7 +87,8 @@ abort a cherry-pick or run `cz bump` ("Pitfalls").
 ## History is append-only once pushed
 
 Use no `rebase`, no `commit --amend`, no `reset --hard` and no
-force-push on a branch that another person can have fetched. The one
+force-push on a branch that another person can have fetched. Never
+amend a commit once HEAD was pushed, even on your own branch. The one
 exception is a rebase of the user's `dev-<owner>` onto `main` when the
 user asks for it. Correct a pushed mistake with a new commit
 (`git revert`, or a `fix:` commit on top). Before the first push, clean
@@ -115,11 +116,8 @@ approval only when the user asked for a plan first.
    then start the next commit. After a refused commit, commit the same
    staged set again before you stage the next change.
 
-When you find an unrelated fix during the work, commit the current
-change first, then make the fix as its own commit. If the current
-change does not pass the hooks yet, save it as a patch
-(`git diff > "$TMPDIR/<topic>.patch"`), reset those files, commit the
-fix, then `git apply` the patch.
+For an unrelated fix found during the work, see [reference.md](reference.md),
+"Rare cases for agents".
 
 ## Commit messages
 

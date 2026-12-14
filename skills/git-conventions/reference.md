@@ -213,6 +213,10 @@ only after `cz check --rev-range "$OLD..HEAD"` passes.
 
 ## Pitfalls
 
+- Vale on commit bodies counts a number with a dot as two words and
+  ends a sentence after it. End each sentence on a word, and keep
+  sentences short.
+
 - **First push to an empty remote.** `commitizen-branch` checks the
   pushed range, which is empty. Run
   `uvx --from commitizen cz check --rev-range HEAD`, then push with
@@ -243,6 +247,15 @@ only after `cz check --rev-range "$OLD..HEAD"` passes.
   CONTRIBUTING. Commit on the current branch only when one of them
   allows it. Otherwise ask (autonomous: use the current branch and
   report it). Never create `dev` unasked.
+- **Worktrees.** Before the first worktree of a session, run
+  `git fetch` and compare with upstream. Fast-forward, or stop. All
+  worktrees share the stash, so do not stash. To prove a test red,
+  reverse-apply the fix from a patch file (`git apply -R`).
+- **Unrelated fix during the work.** Commit the current change first,
+  then make the fix as its own commit. If the current change does not
+  pass the hooks yet, save it as a patch
+  (`git diff > "$TMPDIR/<topic>.patch"`), reset those files, commit the
+  fix, then `git apply` the patch.
 - **Untested work.** When the user asks to save untested work, commit
   it on `dev` (shared repo: the user's `dev-<owner>`). Use a normal
   type and put `WIP, untested` in the body. It is the only exception
