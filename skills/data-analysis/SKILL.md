@@ -30,7 +30,7 @@ Sandbox and environment safety", Confidential data).
   lives in its own file. An existing model file gets only bug fixes.
 - Write the cross-validation folds once, as a file. Never draw folds
   per run.
-- Every notebook cell answers one question. Claim only what the cell
+- Every code cell answers one question. Claim only what the cell
   checks.
 - Rebuild slides after every change and check them in a headless browser
   with reveal.js loaded.
