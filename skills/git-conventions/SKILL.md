@@ -43,7 +43,8 @@ abort a cherry-pick or run `cz bump` ("Pitfalls").
   or `git add -p`. The first two pick up the user's own uncommitted
   edits. `git add -p` needs interactive input. Run `pre-commit run --files
   <paths>`, then stage the paths by name. Run `git status` and look for
-  staged changes that you did not mean. Unstage them, or commit with `git commit -- <paths>`.
+  staged changes that you did not mean. Unstage them, or commit with
+  `git commit -- <paths>`.
 - **Rewrite pushed history only when the user asks** (section "History
   is append-only once pushed").
 - **Never replace a pushed tag.** If one was replaced, cancel the
@@ -83,8 +84,8 @@ abort a cherry-pick or run `cz bump` ("Pitfalls").
 
 ## History is append-only once pushed
 
-Use no `rebase`, no `commit --amend`, no `reset --hard` and no
-force-push on a pushed commit, even on your own branch. The one
+Never rewrite a pushed commit: no `rebase`, `commit --amend`, `reset
+--hard` or force-push over it, even on your own branch. The one
 exception is a rebase of the user's `dev-<owner>` onto `main` when the
 user asks for it. Correct a pushed mistake with a new commit
 (`git revert`, or a `fix:` commit on top). Before the first push, clean
