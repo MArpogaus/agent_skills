@@ -48,12 +48,15 @@ the agenda task.
 
 ## 2. Reflection round
 
-The weekly review runs it (`gtd`, "5. Weekly review"). Ask at most 20
-decisions per round; the rest waits for the next round.
+It has its own weekly agenda slot (Thursday 15:00). When the
+session-start check prints a warning, the day review offers to hold it
+that day (`gtd`, "2. Day review"). Ask at most 20 decisions per round;
+the rest waits for the next round.
 
 1. Run the budget check (section 3) and start with its warnings.
-2. Each override: merge it into its skill (`create-skill`, "Grow by
-   replacing") or delete it.
+2. Each override: merge it into the place it patches (a skill section
+   per `create-skill`, "Grow by replacing", `PRINCIPLES.md` or the
+   user-level instructions) or delete it.
 3. The friction log: group the entries by cause. A cause seen twice
    or more becomes a proposed override or skill change. Delete the
    entries you processed.
