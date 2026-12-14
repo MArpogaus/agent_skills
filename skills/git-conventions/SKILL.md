@@ -41,10 +41,9 @@ abort a cherry-pick or run `cz bump` ("Pitfalls").
   push, read the CI result with `gh run list` and `gh run view`.
 - **Commit by path.** Do not use `git commit -a`, a blind `git add -A`
   or `git add -p`. The first two pick up the user's own uncommitted
-  edits. `git add -p` needs interactive input. Stage the paths by name.
-  Before each commit, run `pre-commit run --files <paths>` on those
-  paths. Then run `git status` and look for staged changes that you did
-  not mean. Unstage them, or commit with `git commit -- <paths>`.
+  edits. `git add -p` needs interactive input. Run `pre-commit run --files
+  <paths>`, then stage the paths by name. Run `git status` and look for
+  staged changes that you did not mean. Unstage them, or commit with `git commit -- <paths>`.
 - **Rewrite pushed history only when the user asks** (section "History
   is append-only once pushed").
 - **Never replace a pushed tag.** If one was replaced, cancel the
@@ -59,12 +58,10 @@ abort a cherry-pick or run `cz bump` ("Pitfalls").
   "Use of LLM Coding Tools". Its text is: "This project was developed
   with the help of LLM coding assistants. The authors reviewed and take
   responsibility for all content." It names no vendor or model.
-- **Repos with only `main`, and untested work:** see
-  [reference.md](reference.md), "Rare cases for agents".
+- **Repos with only `main`, untested work, worktrees and unrelated
+  fixes:** see [reference.md](reference.md), "Rare cases for agents".
 - **SSH to GitHub fails in the sandbox.** Run `gh auth setup-git` once
   and use an `https://github.com/...` remote URL.
-- **Worktrees:** see [reference.md](reference.md), "Rare cases for
-  agents". Use no `git stash` in a repo with worktrees.
 - **Other agents can work in the same repo.** Run `git status -sb`
   before each commit. Stop and tell the user when HEAD is detached or
   a rebase or rewrite is in progress.
@@ -87,8 +84,7 @@ abort a cherry-pick or run `cz bump` ("Pitfalls").
 ## History is append-only once pushed
 
 Use no `rebase`, no `commit --amend`, no `reset --hard` and no
-force-push on a branch that another person can have fetched. Never
-amend a commit once HEAD was pushed, even on your own branch. The one
+force-push on a pushed commit, even on your own branch. The one
 exception is a rebase of the user's `dev-<owner>` onto `main` when the
 user asks for it. Correct a pushed mistake with a new commit
 (`git revert`, or a `fix:` commit on top). Before the first push, clean
@@ -115,9 +111,6 @@ approval only when the user asked for a plan first.
 4. **Verify** that `git status` shows none of your changes unstaged,
    then start the next commit. After a refused commit, commit the same
    staged set again before you stage the next change.
-
-For an unrelated fix found during the work, see [reference.md](reference.md),
-"Rare cases for agents".
 
 ## Commit messages
 

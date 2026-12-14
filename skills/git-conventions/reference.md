@@ -213,10 +213,9 @@ only after `cz check --rev-range "$OLD..HEAD"` passes.
 
 ## Pitfalls
 
-- Vale on commit bodies counts a number with a dot as two words and
-  ends a sentence after it. End each sentence on a word, and keep
+- **Vale on commit bodies** counts a number with a dot as two words
+  and ends a sentence after it. End each sentence on a word, and keep
   sentences short.
-
 - **First push to an empty remote.** `commitizen-branch` checks the
   pushed range, which is empty. Run
   `uvx --from commitizen cz check --rev-range HEAD`, then push with
